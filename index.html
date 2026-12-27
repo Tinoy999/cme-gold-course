@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>คอร์ส CME ทองคำ ฉบับลองเล่น</title>
+<meta name="claude:search" content="สรุปคอร์สอ่านข้อมูลออปชัน CME ของทองคำเป็นบทเรียนสั้น 14 บท ภาษาไทย ผู้อ่านลากแถบเลื่อนเพื่อปรับ diagram เสา, เส้น IV, Vol, Block, จุดเข้าและ Gamma Squeeze ตอบคำถามท้ายบท ทายวันจริง และกรอกเช็กลิสต์ของวันนี้ หน้าตาธีมมืดสีเขียวน้ำทะเล คล้ายเว็บสอนแบบ interactive explainer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#11272d;--band:#16323a;--panel:#1c3d46;--line:#34606b;--ink:#eff5f2;--dim:#afc7c8;
+--put:#f7a93b;--call:#62abff;--iv:#ff8272;--cream:#f4e6bd;--win:#5fd3a6;--lose:#ff6b93;
+--head:Anuphan,"Leelawadee UI",Thonburi,sans-serif;--body:"IBM Plex Sans Thai Looped","Leelawadee UI",Thonburi,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.32;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5.2vw,46px)}h2{font-size:23px}h3{font-size:18px}
+p{margin:0}a{color:var(--cream)}b,strong{font-weight:600}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px;border-radius:6px}
+h1:focus{outline:none}
+
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px max(16px,3vw)}
+header.top a{font-family:var(--head);font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap;padding:8px 0}
+#prog{flex:1;color:var(--dim);font-size:14px;text-align:right}
+#prog i{display:block;height:4px;border-radius:2px;background:var(--panel);margin-top:4px;overflow:hidden}
+#prog i u{display:block;height:100%;background:var(--cream)}
+#menu{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+#toc{display:none;position:fixed;inset:61px 0 0;z-index:4;background:var(--band);overflow:auto;padding:18px max(16px,3vw) 48px}
+#toc.open{display:block}
+#toc h3{font-size:15px;color:var(--dim);font-weight:500;margin:18px 0 4px}
+#toc a{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.4}
+#toc a:hover{background:var(--panel)}#toc a[aria-current]{background:var(--panel);font-weight:600}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--dim)}
+.done .dot{background:var(--win);border-color:var(--win)}
+
+.js main>section{display:none}.js main>section.on{display:block}
+main>section{padding:clamp(24px,4vw,48px) max(16px,3vw) 72px;max-width:980px;margin:auto}
+.lead{font-size:clamp(18px,2.4vw,21px);line-height:1.65;color:var(--dim);max-width:36em;margin-top:12px}
+.lead b{color:var(--ink)}
+
+.lab{margin:28px 0 0;background:var(--band);border-radius:14px;overflow:hidden}
+.lab svg{display:block;width:100%;background:var(--band)}
+.num input::placeholder{color:var(--dim);opacity:.65}
+svg text:not([style*="#"]){paint-order:stroke;stroke:var(--band);stroke-width:4px;stroke-linejoin:round}
+svg text{font:14px var(--body);fill:var(--ink)}svg .s{font-size:13px;fill:var(--dim)}svg .b{font:700 17px var(--head)}svg .x{font:700 26px var(--head)}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--panel)}
+.ctl{padding:18px 20px 22px;display:grid;gap:14px;align-content:start}
+.say{padding:18px 20px 22px;border-left:1px solid var(--line);line-height:1.65}
+.say h3{font-size:21px;margin-bottom:6px}.say p+p,.say ul{margin-top:8px}.say ul{padding:0;margin-bottom:0;list-style:none}
+.say li{padding:3px 0 3px 28px;position:relative}.say li::before{content:"";position:absolute;left:2px;top:12px;width:12px;height:12px;border-radius:50%;border:2px solid var(--lose)}
+.say li.y::before{background:var(--win);border-color:var(--win)}
+.up{color:var(--win)}.dn{color:var(--lose)}
+.rng span,.num span{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.rng output{font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--cream);margin-top:-10px;border:0}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--cream);border:0}
+.num input{width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font-size:17px}
+.seg>span{display:block;font-size:15px;margin-bottom:6px}
+.seg div{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.ans button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer;font-size:15px;line-height:1.4;text-align:left}
+.seg button:hover,.ans button:hover{border-color:var(--cream)}
+.seg button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:#11272d;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--cream);flex:none}
+.try{margin-top:14px;padding-left:1.1em;color:var(--cream);max-width:40em}.try li{padding:2px 0}
+
+.pts{list-style:none;padding:0;margin:14px 0 0;max-width:44em}
+.pts li{padding:12px 0;border-bottom:1px solid var(--line)}.pts li:last-child{border:0}
+section h2{margin-top:44px}
+.tag{font:600 13px var(--body);font-style:normal;border-radius:5px;padding:1px 7px;margin-left:6px;white-space:nowrap;border:1px solid}
+.tag.p{color:var(--cream)}.tag.a{color:#8fd4dd}.tag.u{color:var(--lose)}
+.note{background:var(--panel);border-radius:12px;padding:16px 20px;margin-top:24px;max-width:46em}
+.ans{display:grid;gap:10px;margin-top:14px;max-width:36em}
+.ans button{font-size:16px;padding:10px 16px}
+.ans button.ok{background:var(--win);border-color:var(--win);color:#0c2420;font-weight:600}.ans button.no{border-color:var(--lose);color:var(--lose)}
+.why{margin-top:12px;max-width:40em}
+.go{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:48px;border-top:1px solid var(--line);padding-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:10px;background:var(--cream);color:#11272d;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.btn.q{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:20px;background:var(--panel);border-radius:14px;overflow:hidden}
+.steps div{padding:18px 20px;border-left:1px solid var(--line)}.steps div:first-child{border:0}
+.steps h3{font-size:21px}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;margin-top:8px}
+.map h3{margin:18px 0 4px;color:var(--dim);font-weight:500;font-size:16px}
+.map a{display:flex;gap:12px;align-items:center;min-height:48px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.45;padding:6px 0}.map a:hover{color:var(--cream)}
+.bars{margin-top:14px;display:grid;gap:12px;max-width:44em}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.bars i{display:block;height:22px;border-radius:4px;background:var(--call)}
+.bars b{font-family:var(--head)}
+dl{max-width:44em;margin:16px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0;color:var(--dim)}
+table{border-collapse:collapse;width:100%;max-width:46em;margin-top:14px;font-size:16px}th{font-weight:600;text-align:left;color:var(--dim)}td,th{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#today .say h3{font-size:25px}
+@media(max-width:720px){.under{grid-template-columns:minmax(0,1fr)}.say{border-left:0;border-top:1px solid var(--line)}.map,.steps{grid-template-columns:minmax(0,1fr)}.steps div{border-left:0;border-top:1px solid var(--line)}.steps div:first-child{border:0}}
+@media(min-width:1180px){#menu{display:none}#toc{display:block;inset:61px auto 0 0;width:290px;border-right:1px solid var(--line);padding:8px 14px 40px}main{margin-left:290px}}
+@media(prefers-reduced-motion:no-preference){.why,.say h3{transition:color .2s}}
+</style>
+</head>
+<body>
+<header class="top"><a href="#home">CME ทองคำ</a><div id="prog"></div><button id="menu" type="button" aria-expanded="false" aria-controls="toc">สารบัญ</button></header>
+<nav id="toc" aria-label="สารบัญ"></nav>
+<main>
+
+<section id="home">
+<h1>อ่านกราฟออปชันทองคำแบบ Pete ด้วยการลองเล่นเอง</h1>
+<p class="lead">ลากแถบด้านล่างให้เส้น IV เอียง แล้วดูว่ากฎของ Pete บอกให้มองทางไหน ทั้งคอร์สเริ่มจากเรื่องนี้เรื่องเดียว</p>
+<figure class="lab" data-lab="hero"></figure>
+<p style="margin-top:24px"><a class="btn" id="cont" href="#call-put">เริ่มบทแรก</a></p>
+
+<h2>ทั้งคอร์สมีลำดับแค่นี้</h2>
+<div class="steps">
+<div><h3 style="color:var(--iv)">IV บอกทิศ</h3><p>วันนี้มองขึ้น มองลง หรือไม่มีทิศ</p></div>
+<div><h3 style="color:var(--call)">Intraday บอกจุดเข้า</h3><p>เข้าที่เสาหรือแนว ในทิศเดียวกับ IV</p></div>
+<div><h3 style="color:var(--cream)">ที่เหลือช่วยยืนยัน</h3><p>Vol, OI, ราคาเปิด, แท่งเทียน</p></div>
+</div>
+
+<h2>บทเรียน</h2>
+<div class="map" id="map"></div>
+
+<h2>อ่านป้ายพวกนี้ให้ออกก่อน</h2>
+<ul class="pts">
+<li><i class="tag p" style="margin:0 8px 0 0">Pete</i>กฎหรือตัวเลขที่ Pete บอกในคอร์ส คลิป Recap หรือ Discord</li>
+<li><i class="tag a" style="margin:0 8px 0 0">เราเสริม</i>คำอธิบายที่เติมให้เข้าใจง่ายขึ้น Pete ไม่ได้พูด</li>
+<li><i class="tag u" style="margin:0 8px 0 0">ยังไม่รู้</i>เรื่องที่ยังไม่มีคำตอบ ควรถาม Pete</li>
+</ul>
+<div class="note"><b>รู้ไว้ก่อนเชื่อ</b><p>เปอร์เซ็นต์ชนะทุกตัวเป็นคำบอกของ Pete ไม่มีข้อมูลให้ตรวจ และวันที่ 18 ธ.ค. 2026 เขาบอกว่าหาความได้เปรียบในทองไม่เจอแล้ว จะไปเล่น NQ แต่วันที่ 24 ธ.ค. ยังยกตัวอย่างไม้ทองมาสอนอยู่ เว็บนี้ทำไว้เรียน ไม่ใช่คำแนะนำการลงทุน</p></div>
+
+<h2>EP ไหนอยู่บทไหน</h2>
+<table><thead><tr><th>ที่มา</th><th>อยู่ในบท</th></tr></thead><tbody>
+<tr><td>EP1 เครื่องมือและกฎ</td><td><a href="#pillars">เสา</a>, <a href="#iv-slope">IV</a>, <a href="#vol">Vol</a>, <a href="#block">Block</a>, <a href="#news-nq">ข่าว</a></td></tr>
+<tr><td>EP2 วันง่าย 12 พ.ย.</td><td><a href="#iv-slope">IV</a>, <a href="#data-time">เวลาของข้อมูล</a>, <a href="#real-days">วันจริง</a></td></tr>
+<tr><td>EP3 วันปกติ 16 พ.ย.</td><td><a href="#used-pillars">เสาที่ใช้แล้ว</a>, <a href="#candles">แท่งเทียน</a>, <a href="#real-days">วันจริง</a></td></tr>
+<tr><td>EP4 วันไม่มี Edge 17 พ.ย.</td><td><a href="#recovery">Recovery</a>, <a href="#real-days">วันจริง</a></td></tr>
+<tr><td>EP5 IV Walls</td><td><a href="#iv-walls">IV Walls</a></td></tr>
+<tr><td>EP6 แท่งเทียนและสรุปกฎ</td><td><a href="#candles">แท่งเทียน</a>, <a href="#iv-walls">กฎ 0.5%</a></td></tr>
+<tr><td>EP7 Edge และกองทุน</td><td><a href="#prop">บัญชีกองทุน</a></td></tr>
+<tr><td>Recap 17 และ 18 ธ.ค.</td><td><a href="#used-pillars">แม่เหล็ก</a>, <a href="#vol">Vol</a>, <a href="#prop">กองทุน</a></td></tr>
+<tr><td>Discord ถึง 24 ธ.ค.</td><td><a href="#gamma">Gamma Squeeze</a>, <a href="#used-pillars">ระยะ ±2 ดอลลาร์</a>, <a href="#data-time">ข้อมูลยังไม่มา</a>, <a href="#news-nq">NQ</a>, <a href="#today">เช็กลิสต์</a></td></tr>
+</tbody></table>
+</section>
+
+<section id="call-put">
+<h1>Call กับ Put คือใบจอง</h1>
+<p class="lead">จ่ายค่าจองวันนี้ เพื่อล็อกราคาซื้อหรือขายไว้ ถ้าถึงวันแล้วไม่คุ้ม <b>ทิ้งใบจองได้</b></p>
+<figure class="lab" data-lab="pay"></figure>
+<ul class="try"><li>ลากราคาแอปเปิลลงไปที่ 10 บาท แล้วดูว่าเสียเท่าไร</li><li>กด Call ทอง แล้วลากไปที่ 3690 เสียเท่าไร</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li><b>Call = สิทธิ์ซื้อ</b> ได้กำไรตอนราคาขึ้น <b>Put = สิทธิ์ขาย</b> ได้กำไรตอนราคาลง <i class="tag a">เราเสริม</i></li>
+<li>คนซื้อใบจองเสียมากสุดแค่ค่าจอง เพราะไม่ถูกบังคับให้ซื้อ</li>
+<li>ราคาแตะ 3700 ไม่ได้แปลว่าซื้อแล้ว ต่างจาก Buy Stop ที่แตะปุ๊บกลายเป็นไม้ทันที</li>
+<li>ขายใบจองต่อก่อนหมดอายุก็ได้ ราคาทองขยับเข้าใกล้ ใบจองก็แพงขึ้น</li>
+<li>ราคาที่ล็อกไว้เรียกว่า <b>Strike</b> คอร์สนี้ดูใบจองที่หมดอายุวันนี้ เรียกว่า <b>0DTE</b></li>
+</ul>
+<div class="quiz" data-ok="1"><p>ซื้อ Call 3700 จ่ายค่าจอง 5 ถ้าทองจบที่ 3690 เสียเท่าไร</p><button>10 ดอลลาร์</button><button>5 ดอลลาร์</button><button>15 ดอลลาร์</button><p class="why">เสีย 5 เพราะไม่มีใครบังคับให้ซื้อที่ 3700 แค่ทิ้งใบจองไป</p></div>
+</section>
+
+<section id="pillars">
+<h1>เสา คือจำนวนใบจองที่ราคานั้น</h1>
+<p class="lead">เสาสูงแปลว่ามีคนเปิดสัญญาที่ราคานั้นเยอะ ใช้เป็น<b>แนวรับ แนวต้าน และเป้า</b></p>
+<figure class="lab" data-lab="pillars"></figure>
+<ul class="try"><li>ลด Put และ Call ของเสา 3700 จนยอดรวมต่ำกว่า 100</li><li>ติ๊ก “มีเสายักษ์โผล่มา” แล้วดูว่าเสา 3700 ดูเตี้ยลงทั้งที่ตัวเลขเท่าเดิม</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li><b>Intraday</b> = สัญญาที่ซื้อขายวันนี้ ใช้เป็นตัวหลัก <b>OI</b> = สัญญาที่ยังเปิดค้างอยู่ ใช้ตอน Intraday ไม่มีเป้าเหลือ <i class="tag p">Pete</i></li>
+<li>นับเสาเมื่อ <b>Put + Call ตั้งแต่ 100</b> ดูตัวเลข อย่าดูความสูงด้วยตา ถ้ายังไม่ถึงแต่มีเสาเดียวเด่น เล่นไปก่อนได้ <i class="tag p">Pete</i></li>
+<li>เสาที่มีสองสีผ่านยากกว่าเสาสีเดียว <i class="tag p">Pete</i></li>
+<li>เสาที่ไกลนอกกรอบเทาบนจอ ยังไม่ต้องสนใจ แม้จะสูง <i class="tag p">Pete</i></li>
+<li>เสาไม่บอกว่าใครซื้อใครขาย อย่าอ่าน Put เยอะเป็นแรงขาย ทิศให้ดูจาก IV ในบทถัดไป <i class="tag a">เราเสริม</i></li>
+</ul>
+<div class="quiz" data-ok="0"><p>เสา 3650 มี Put 60 กับ Call 55 นับเป็นเสาที่มีความหมายไหม</p><button>นับ</button><button>ไม่นับ เพราะไม่มีสีไหนถึง 100</button><p class="why">นับ เพราะดูยอดรวม 60 + 55 = 115 และยังมีสองสีด้วย</p></div>
+</section>
+
+<section id="iv-slope">
+<h1>เส้น IV เอียงไปทางไหน มองทางนั้น</h1>
+<p class="lead">เอา IV ทางขวา (+40) <b>ลบ</b> IV ทางซ้าย (−40) ฝั่งที่สูงกว่าคือฝั่งที่มอง</p>
+<figure class="lab" data-lab="iv"></figure>
+<ul class="try"><li>กดวันจริงแต่ละวัน แล้วดูว่าเข็มไปหยุดช่วงไหน</li><li>ลากสองฝั่งให้ต่างกัน 1.9 แล้วค่อยเป็น 2.0</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>IV คล้ายราคาเบี้ยประกัน ฝั่งไหนแพงกว่าแปลว่าคนยอมจ่ายกับฝั่งนั้นมากกว่า <i class="tag a">เราเสริม</i></li>
+<li><b>ต่างไม่ถึง 2</b> ไม่ใช้ IV เลือกทิศ มีเสาเกิน 100 ก็เล่นสองหน้าตามเสา ไม่มีเสาก็ไม่เล่น <i class="tag p">Pete</i></li>
+<li><b>ต่าง 2 ขึ้นไป</b> เล่นหน้าเดียวทั้งวัน ห้ามสวน ยิ่งชันยิ่งห้าม <i class="tag p">Pete</i></li>
+<li><b>ต่าง 4 ขึ้นไป</b> มักวิ่งแทบไม่เด้ง ตามได้เลย ช่วง 2–4 ให้รอราคาเด้งมาที่แนวก่อน Pete พูดช่วงซ้อนกัน (2–5 กับ 4 ขึ้นไป) เว็บนี้เลยตัดที่ 4</li>
+<li>สวน IV ได้กรณีเดียวคือ <a href="#gamma">Gamma Squeeze</a> <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="2"><p>ฝั่ง −40 อ่านได้ 30 ฝั่ง +40 อ่านได้ 25 วันนี้ทำอะไร</p><button>มองขึ้น เพราะเหลือที่ให้ขึ้น</button><button>เล่นสองหน้าตามเสา</button><button>Sell อย่างเดียว</button><p class="why">25 − 30 = −5 ฝั่งซ้ายสูงกว่า จึงมองลง และชันเกิน 4 ห้ามสวน</p></div>
+</section>
+
+<section id="vol">
+<h1>Vol บอกความแข็งของกำแพง และระยะวิ่งของวัน</h1>
+<p class="lead">Vol ต่ำกว่า 30 แนวมักอยู่ เกิน 30 <b>แนวแตกง่าย</b> ทั้งฝั่งที่เข้าและฝั่งเป้า</p>
+<figure class="lab" data-lab="vol"></figure>
+<ul class="try"><li>ลาก Vol ข้ามเส้น 30 แล้วดูกำแพง</li><li>กดวันที่ 18 ธ.ค. แล้วดูว่าทำไม Pete ถึงหยุด</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li><b>Vol ÷ 16</b> = เปอร์เซ็นต์ที่น่าจะวิ่งวันนี้ คูณราคาทองก็ได้เป็นดอลลาร์ <i class="tag p">Pete</i> ตัว 16 มาจากรากที่สองของวันเทรดในหนึ่งปี <i class="tag a">เราเสริม</i></li>
+<li>Vol สูงไม่ใช่สัญญาณเข้า ชนแนวก็ยังเล่นตามแนวไปก่อน แค่เผื่อใจว่าอาจทะลุ <i class="tag p">Pete</i></li>
+<li>ราคาเพิ่งวิ่งแรงแล้ว <b>Vol ลดลง</b> = แรงหมด มีโอกาสกลับตัว <i class="tag p">Pete</i></li>
+<li>ถือไม้อยู่แล้วราคาค้าง ให้เรียกข้อมูลใหม่ Vol เพิ่มมักไปต่อ Vol ลดมักไม่ไป <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="1"><p>Vol 32 ทองอยู่ที่ 3700 วันนี้น่าจะวิ่งได้ราวเท่าไร</p><button>32 ดอลลาร์</button><button>74 ดอลลาร์</button><button>118 ดอลลาร์</button><p class="why">32 ÷ 16 = 2% และ 2% ของ 3700 คือ 74 ดอลลาร์ หรือเกือบ 3 Block</p></div>
+</section>
+
+<section id="block">
+<h1>วัดทุกอย่างเป็น Block</h1>
+<p class="lead">1 Block = <b>25 ดอลลาร์</b> ครึ่ง Block = 12.5 เข้าที่แนว ตั้ง SL ครึ่ง Block เก็บครึ่งหรือเต็ม Block</p>
+<figure class="lab" data-lab="block"></figure>
+<ul class="try"><li>สลับ Buy กับ Sell แล้วดูว่า SL ย้ายไปอยู่ฝั่งไหน</li><li>ลาก “ราคาหลังเข้า” ให้ชน SL แล้วลองให้ชน TP</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>เข้าที่แนว เช่น 3700 หรือ 3725 ไม่เข้ากลางทาง <i class="tag p">Pete</i></li>
+<li>ครึ่ง Block ในทางปฏิบัติ Pete มักเก็บที่ 6, 8 หรือ 10 ดอลลาร์ ไม่รอเต็ม 12.5 <i class="tag p">Pete</i></li>
+<li>เก็บกำไรก่อนถึงเสานิดหนึ่ง และไม่เล็งเสาสุดท้ายที่อยู่ไกล <i class="tag p">Pete</i></li>
+<li>จะรับสวนตอนราคาทิ้งแรง ต้องตั้ง SL เต็ม 1 Block แต่ Pete แนะนำให้เล่นตาม IV แทน <i class="tag p">Pete</i></li>
+<li>ราคาในจอเป็น Futures ถ้าเทรด XAUUSD ให้หาส่วนต่างก่อน แล้วบวกหรือลบทุกแนว <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="0"><p>Sell ที่ 3700 ตั้ง SL ครึ่ง Block อยู่ที่ราคาไหน</p><button>3712.5</button><button>3687.5</button><button>3725</button><p class="why">Sell กลัวราคาขึ้น SL จึงอยู่เหนือจุดเข้า 12.5 ดอลลาร์</p></div>
+</section>
+
+<section id="recovery">
+<h1>เข้าไม่ทัน หรือโดน SL แล้วทำอะไรต่อ</h1>
+<p class="lead">หลุดแนวไป<b>ครึ่ง Block</b> คือจุดตัดสิน Pete บอกว่า 65–70% จะไปต่ออีกหนึ่ง Block</p>
+<figure class="lab" data-lab="recover"></figure>
+<ul class="try"><li>ลากราคาลงจนไม้ Buy โดน SL</li><li>เปลี่ยน IV เป็น “ชันขึ้น” แล้วดูว่ากลับหน้าได้ไหม</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li><b>Recovery</b> = โดน SL แล้วกลับหน้าเล่นอีกทาง ด้วย lot เท่าเดิม <i class="tag p">Pete</i></li>
+<li>ใช้ได้เฉพาะวันที่ IV ไม่ชัน วันมีทิศให้รอเข้าทางเดิมที่แนวถัดไป <i class="tag p">Pete</i></li>
+<li><b>Vol สูงหรือ IV ชันมาก</b> เข้าได้เลย <b>Vol ต่ำ</b> รอราคากลับมาแตะแนวก่อน จะได้ RR ดีกว่า <i class="tag p">Pete</i></li>
+<li>วันไม่มี Edge และไม่มีเสา แพ้ไม้แรกให้เลิก ไม่ตามแก้ <i class="tag p">Pete</i></li>
+<li>วัน Sideway ราคาวกกลับมาโดนไม้แก้ราว 30–40% ของครั้ง <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="1"><p>วันนี้ IV ชันขึ้น +3 คุณ Buy ที่ 3700 แล้วโดน SL ทำอะไรต่อ</p><button>กลับหน้าไป Sell ทันที</button><button>รอ Buy ที่แนวถัดไป หรือหยุด</button><button>Buy ซ้ำแล้วเพิ่ม lot</button><p class="why">วันมีทิศไม่เดิน Recovery การกลับไป Sell คือการสวน IV</p></div>
+</section>
+
+<section id="used-pillars">
+<h1>เสานี้ใช้ไปแล้วหรือยัง</h1>
+<p class="lead">ราคาถึงเสาแล้ว = <b>ใช้แล้ว</b> เสาที่ยังไม่มีใครแตะคือเป้าที่ราคาอาจวิ่งไปหา</p>
+<figure class="lab" data-lab="used"></figure>
+<ul class="try"><li>ลากเวลาไปช้าๆ แล้วดูว่าเสาไหนเปลี่ยนเป็นขอบโปร่ง</li><li>สลับไปวันที่ 17 ธ.ค. จะเห็นแม่เหล็ก</li></ul>
+<h2>แค่ไหนถึงเรียกว่า “ถึง” เสา</h2>
+<p class="lead" style="font-size:17px">ห่างเสาไม่เกิน <b>2 ดอลลาร์</b> ทั้งบนและล่าง นับว่าถึงแล้ว ไม่ต้องแตะเลขเป๊ะ</p>
+<figure class="lab" data-lab="reach"></figure>
+<ul class="try"><li>ลากราคาต่ำสุดผ่าน 3652 แล้วดูว่าเริ่มนับว่าถึงตอนไหน</li><li>เลื่อน Limit Buy ขึ้นไป 3652 ออเดอร์จะติด แต่ดูว่า RR เหลือเท่าไร</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>เสาคือโซน ไม่ใช่เส้นบางๆ <b>ห่างไม่เกิน ±2 ดอลลาร์ = ถึง</b> <i class="tag p">Pete</i> ใช้ระยะเดียวกันนี้เช็กว่าเสาใช้ไปแล้วหรือยัง <i class="tag a">เราเสริม</i></li>
+<li>“ถึงเสา” ไม่ได้แปลว่าออเดอร์ติด และไม่ได้แปลว่าควรเข้า ยังต้องดู IV กับ Edge ก่อน <i class="tag a">เราเสริม</i></li>
+<li>ชนเสาแล้วถูกตบกลับ เสานั้นกลายเป็นหลังพิง ไม่ต้องรู้ว่าจะลงไปถึงไหน รู้ว่าขึ้นต่อยากก็พอ <i class="tag p">Pete</i></li>
+<li>เสาใหญ่ที่<b>ยังไม่ถูกใช้</b> ต้องเผื่อใจว่าราคาอาจไปหา <i class="tag p">Pete</i></li>
+<li><b>Pinning</b> = เสาสองสีสูงที่สุดอยู่ตรงราคาพอดี ดึงราคากลับมาทั้งวันเหมือนแม่เหล็ก ไม่ต้องเล่นใกล้มัน <i class="tag p">Pete</i></li>
+<li>เป้า Intraday หมดแล้ว ให้ยืมเป้าจาก OI ถ้าไม่มีเป้าเลย ไม่เล่น <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="2"><p>เสา 3700 สูงสุด มีสองสี และราคาวนอยู่ที่ 3698–3704 ทั้งเช้า ควรทำอะไร</p><button>Buy รอทะลุ</button><button>Sell เพราะเป็นแนวต้าน</button><button>ไม่ทำอะไรแถวนี้</button><p class="why">นี่คือแม่เหล็ก ขึ้นก็ถูกดึงกลับ ลงก็ถูกดึงกลับ รอให้ราคาออกไปไกลก่อน</p></div>
+<div class="quiz" data-ok="1"><p>ราคาขึ้นมาสูงสุด 3698.5 แล้วถูกตบลง เสา 3700 ถึงแล้วหรือยัง</p><button>ยัง เพราะไม่ได้แตะ 3700</button><button>ถึงแล้ว เพราะห่างแค่ 1.5 ดอลลาร์</button><button>ถึงแล้ว และต้อง Sell ทันที</button><p class="why">1.5 อยู่ในระยะ ±2 จึงนับว่าถึง ส่วนจะ Sell ไหม ต้องดู IV กับเป้าก่อน</p></div>
+</section>
+
+<section id="gamma">
+<h1>Gamma Squeeze: ยกเว้นเดียวที่สวน IV ได้</h1>
+<p class="lead">คนขายใบจองกลัวขาดทุน เลย<b>ต้องซื้อตามตอนราคาขึ้น</b> แรงซื้อนั้นดันราคาขึ้นไปอีก</p>
+<figure class="lab" data-lab="seller"></figure>
+<ul class="try"><li>กด “ขั้นต่อไป” จนลูกค้ามาเอาของ แล้วเทียบสองบรรทัดสุดท้าย</li></ul>
+<h2>เช็กบนกราฟเสา</h2>
+<p class="lead" style="font-size:17px">ต้องครบสามข้อ ขาดข้อเดียวให้กลับไปใช้กฎห้ามสวน IV</p>
+<figure class="lab" data-lab="squeeze"></figure>
+<ul class="try"><li>ลากราคาข้าม 3662.5</li><li>เพิ่มเสาตรงกลาง แล้วดูว่าข้อไหนตก</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>สองเสาสูง <b>ส่วนมากห่างกัน 2 Block</b> ตรงกลางโล่ง และราคาหลุดเสาแรกไปครึ่ง Block <i class="tag p">Pete</i></li>
+<li>เป้าคือเสาถัดไป เล่นขึ้นได้แม้ IV ชันลง <i class="tag p">Pete</i></li>
+<li>เรื่องแม่ค้าและจำนวนทองที่ถือกันไว้เป็นตัวเลขสมมติ เพื่อให้เห็นกลไก <i class="tag a">เราเสริม</i></li>
+<li>เสาต้องสูงแค่ไหน, 62.5 นับตอนแตะหรือปิดแท่ง และขาลงใช้กลับด้านได้ไหม <i class="tag u">ยังไม่รู้</i></li>
+</ul>
+<div class="quiz" data-ok="1"><p>แม่ค้าซื้อแอปเปิลเพิ่มตอนราคาขึ้น เพราะอะไร</p><button>อยากปั่นราคาให้สูงขึ้น</button><button>รับปากลูกค้าไว้ กลัวต้องไปซื้อแพงทีหลัง</button><button>คิดว่าราคาจะขึ้นอีก</button><p class="why">ซื้อเพื่อกันขาดทุน แต่พอทุกร้านซื้อพร้อมกัน ราคาก็พุ่งเอง</p></div>
+</section>
+
+<section id="data-time">
+<h1>ข้อมูลมาตอนไหน เชื่อเส้นไหน</h1>
+<p class="lead">เช้าเห็นสองเส้น<b>ให้รอ</b> เย็นเห็นสองเส้น<b>ให้ดูเส้นประ</b></p>
+<figure class="lab" data-lab="clock"></figure>
+<ul class="pts" style="margin-top:18px">
+<li>Intraday เป็นหลักพันตอนเช้า = ยังเป็นของเมื่อวาน หลักร้อย = พร้อมใช้ ส่วน OI หลักพันเป็นเรื่องปกติ <i class="tag p">Pete</i></li>
+<li>ให้ดูใน QuikStrike กราฟ options volume ของ TradingView เป็นข้อมูลดิบ ไม่บอกว่าอัปเดตเมื่อไร <i class="tag p">Pete</i></li>
+</ul>
+<h2>ถ้าข้อมูลยังไม่มา: ตัวอย่าง 24 ธ.ค.</h2>
+<p class="lead" style="font-size:17px">ใช้แนว Block กับค่า Vol แทนไปก่อน กดดูทีละขั้น</p>
+<figure class="lab" data-lab="dec24"></figure>
+<ul class="pts" style="margin-top:18px">
+<li>พอข้อมูลมา ต้องเช็กทิศทันที ถ้าชันสวนไม้ที่ถืออยู่เกิน 2 ให้คิดเรื่องออก <i class="tag a">เราเสริม</i></li>
+<li>Pete เสริมว่าถ้าราคามาที่ 3650 ตอนหน้าตากราฟเป็นแบบเย็นวันนั้น ถือว่าไม่มี Edge ไม่เล่นก็ได้ และการเข้า “แนวลอย” จะแก้ไม้ลำบาก <i class="tag p">Pete</i></li>
+<li>เย็นแล้วสองเส้นเอียง<b>สวนกัน</b> Pete ไม่เล่น <i class="tag p">Pete</i> แต่ถ้าเส้นประเองไม่ชัน ยังเล่นตามเสาได้ เหมือนวันที่ 17 ธ.ค. <i class="tag a">เราเสริม</i></li>
+<li>“แนวลอย” หมายถึงแนวแบบไหนแน่ น่าจะเป็นแนวที่ไม่มีเสาใกล้ๆ ให้พิง <i class="tag u">ยังไม่รู้</i></li>
+</ul>
+<div class="quiz" data-ok="1"><p>ข้อมูลยังไม่มา Vol 28 ราคาวิ่งจาก 3625 ไป 3644 แล้ว ทำอะไร</p><button>Buy ตามที่ 3644</button><button>ตั้งรอที่ 3625</button><button>Sell สวน เพราะขึ้นมาเยอะ</button><p class="why">เลยครึ่ง Block แล้วน่าจะไปต่อ แต่ Vol ต่ำกว่า 30 มักย่อกลับมาที่แนวก่อน</p></div>
+</section>
+
+<section id="iv-walls">
+<h1>สองเครื่องมือเสริม: IV Walls กับกฎ 0.5%</h1>
+<p class="lead">วันที่ไม่มีเสาให้ดู Pete ใช้ <b>IV Walls</b> วาดเส้นจากค่า Vol แล้วเข้าที่เส้นเขียว</p>
+<figure class="lab" data-lab="walls"></figure>
+<ul class="pts" style="margin-top:18px">
+<li>ใส่ Vol ของวันนี้กับราคาปิดเมื่อวาน เข้าที่เส้นทึบเขียว เส้นประใช้เป็น TP หรือ SL <i class="tag p">Pete</i></li>
+<li>RR ตายตัว 1:2 เลยครึ่งทางแล้วมักไปต่อ ไม่ถือข้ามเที่ยงคืน และยังห้ามสวน IV เหมือนเดิม <i class="tag p">Pete</i></li>
+<li>Pete ลองย้อนหลัง 31 ไม้ ชนะ 22 แพ้ 9 แต่ทำมือและเลือกวันเอง จึงยังไม่ใช่หลักฐาน</li>
+<li>สูตรคือราคา × Vol ÷ √365 เราคำนวณย้อนจากภาพได้ตรงสามภาพ จึงแคบกว่าวิธี ÷ 16 ในบท Vol ราว 16% <i class="tag a">เราเสริม</i></li>
+</ul>
+<h2>กฎราคาเปิด 0.5%</h2>
+<p class="lead" style="font-size:17px">ราคาวิ่งจากราคาเปิดไปฝั่งไหนครบ 0.5% ก่อน วันนั้นมักอยู่ฝั่งนั้น</p>
+<figure class="lab" data-lab="open"></figure>
+<ul class="pts" style="margin-top:18px">
+<li>ราคาเปิดคือ 06:00 น. ไทยในหน้าหนาว 05:00 ในหน้าร้อน โอกาสอยู่ฝั่งเดิมราว 65–68% <i class="tag p">Pete</i></li>
+<li>ใช้ช่วยยืนยันเท่านั้น ถ้าขัดกับ IV ให้เชื่อ IV ก่อน <i class="tag a">เราเสริม</i></li>
+</ul>
+<div class="quiz" data-ok="0"><p>ใน IV Walls เส้นประใช้ทำอะไร</p><button>ตั้ง TP หรือ SL</button><button>เป็นจุดเข้า</button><button>บอกทิศของวัน</button><p class="why">จุดเข้าคือเส้นทึบเขียว เส้นประไว้ตั้งเป้ากับจุดตัด ส่วนทิศยังมาจาก IV</p></div>
+</section>
+
+<section id="candles">
+<h1>แท่งเทียน: อย่าซ่อน SL ในที่ที่ทุกคนเห็น</h1>
+<p class="lead">ไส้ที่จบราคาเท่ากันหลายแท่งคือที่รวม SL ของคนอื่น <b>ราคามักลงไปเก็บก่อน</b> แล้วค่อยไปทางจริง</p>
+<figure class="lab" data-lab="sweep"></figure>
+<ul class="try"><li>ลาก SL ไปไว้ใต้ไส้เท่ากันพอดี แล้วค่อยขยายเป็นครึ่ง Block</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>วาง SL ให้ไกลกว่าจุดที่มองง่าย หรือรอให้ราคากวาดก่อนแล้วค่อยเข้า <i class="tag p">Pete</i></li>
+<li>ราคาเทลงแรงติดกัน อย่าเพิ่ง Buy รอแท่งสีตรงข้ามมาทำกรอบก่อน <i class="tag p">Pete</i></li>
+<li>เนื้อของแท่งคู่ที่ติดกันมักมีแรงตอบเมื่อราคากลับมาแตะ ถ้าอยู่ใกล้เสา OI ใช้เป็นจุดเข้าได้ <i class="tag p">Pete</i></li>
+<li>โซน Demand ที่ถูกแตะซ้ำมักแตก Pete จึงกล้า Sell เมื่อราคาเด้งจากโซนนั้น <i class="tag p">Pete</i></li>
+<li>หลังทะลุ High หรือ Low สำคัญมักมีแรงดึงกลับ เก็บกำไรแล้วพอ <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="1"><p>มี Low เท่ากันสามแท่งที่ 3692 คุณ Buy ที่ 3700 ตั้ง SL ตรงไหนดีกว่า</p><button>3691.5 ใต้ Low พอดี</button><button>3687.5 ครึ่ง Block</button><p class="why">ใต้ Low พอดีคือที่ที่ทุกคนวาง ราคาแวะลงมาเก็บได้ง่าย</p></div>
+</section>
+
+<section id="news-nq">
+<h1>วันข่าว และทำไม NQ ใช้วิธีนี้ไม่ได้</h1>
+<p class="lead">ข่าวใหญ่มักวิ่งไป<b>ฝั่งที่ IV ชัน</b> ต่างกันที่ CPI ชอบสะบัดหลอกก่อน</p>
+<figure class="lab" data-lab="news"></figure>
+<ul class="pts" style="margin-top:18px">
+<li>Pete บอกว่าถูกทั้ง 11 ครั้งที่เก็บมา แต่ยอมรับเองว่าตัวอย่างน้อยมาก <i class="tag p">Pete</i></li>
+<li>CPI บางครั้งสะบัดแล้วไม่ไปไหนต่อ <i class="tag p">Pete</i></li>
+<li>ดู Vol ก่อนข่าว ถ้าระยะวิ่งไกลกว่าเสาทั้งสองฝั่ง ข่าวสะบัดโดนได้ทั้งคู่ <i class="tag p">Pete</i></li>
+</ul>
+<h2>NQ</h2>
+<ul class="pts">
+<li>NQ ให้ Scalp สั้นๆ อย่างเดียว ไม่ใช้เสา OI เพราะเส้นชันลงเกือบตลอด ยกเว้นวันที่มีเสาเดียวเด่นจริงๆ <i class="tag p">Pete</i></li>
+<li>เส้นที่ชันลงทุกวันแยกวันขึ้นกับวันลงไม่ได้ หุ้นเป็นแบบนี้เพราะคนซื้อ Put กันพอร์ตตลอด <i class="tag a">เราเสริม</i></li>
+</ul>
+<h3 style="margin-top:24px">กฎ 0.5% กับ NQ: ปิดฝั่งเดียวกับที่ถึงก่อน</h3>
+<div class="bars">
+<div><span>ทุกวันที่ถึง 0.5% (444 วัน) <b>73%</b></span><i style="width:73%"></i></div>
+<div><span>ถึงช้า หลังเปิดเกิน 6 ชั่วโมง <b>79%</b></span><i style="width:79%"></i></div>
+<div><span>ถึงเร็ว ใน 2 ชั่วโมงแรก <b>59%</b></span><i style="width:59%;background:var(--lose)"></i></div>
+</div>
+<ul class="pts"><li>ตัวเลขจาก Discord ของคอร์ส ราว 60% ของวันราคายังกลับไปแตะราคาเปิดก่อนปิด ถึงปิดถูกฝั่งก็ใช่ว่าจะถือได้สบาย</li></ul>
+<div class="quiz" data-ok="1"><p>ก่อน CPI เส้น IV ชันลง ข่าวออกแล้วราคาพุ่งขึ้นทันที ตามแนวคิดของ Pete ควรคิดอย่างไร</p><button>IV ผิด รีบ Buy ตาม</button><button>อาจเป็นการสะบัดก่อนลง ยังไม่ไล่</button><p class="why">CPI มักสะบัดสวนก่อน แล้วค่อยไปฝั่งที่ IV ชัน แต่บางครั้งก็ไม่ไป จึงไม่ใช่เหตุให้เข้าทันที</p></div>
+</section>
+
+<section id="prop">
+<h1>บัญชีกองทุน: คิดเป็นเท่าของค่าสอบ</h1>
+<p class="lead">SL ครึ่ง Block กว้างเกินไปสำหรับพอร์ตเล็ก Pete จึงใช้บัญชีกองทุน แล้วดูว่า<b>เงินที่ถอนได้คุ้มค่าสอบกี่เท่า</b></p>
+<figure class="lab" data-lab="prop"></figure>
+<ul class="try"><li>กด “เสี่ยง 2,000 เอา 1,200” แล้วดูว่าต้องชนะกี่เปอร์เซ็นต์ถึงเท่าทุน</li></ul>
+<h2>จำแค่นี้</h2>
+<ul class="pts">
+<li>ถอนต่อรอบ ÷ ค่าสอบ ต่ำกว่า 40 เท่า ให้ดูกองอื่น <i class="tag p">Pete</i></li>
+<li>Pete ชอบ Topstep 50K และ Lucid Flex แต่<b>เขามีโค้ดส่วนลดของตัวเอง</b> จึงมีส่วนได้เสีย</li>
+<li>แพ้ไม้แรกของวัน ยอมถอนช้าไปหนึ่งวันดีกว่าไล่เอาคืน <i class="tag p">Pete</i></li>
+<li>RR ต่ำกว่า 1 ต้องชนะบ่อยมากถึงเท่าทุน เล่นมั่วแล้วรอดจึงไม่จริง <i class="tag a">เราเสริม</i></li>
+<li>กฎและราคาของกองทุนเปลี่ยนบ่อย ดูที่หน้าเว็บของกองก่อนจ่ายทุกครั้ง</li>
+</ul>
+<h2>หา Edge ของตัวเอง (EP7)</h2>
+<ul class="pts">
+<li>สั่ง AI ให้ทดสอบ ต้องบอกให้ครบว่าใช้ข้อมูลไหน กฎเข้าออกคืออะไร และลองทั้งวันดี วันแย่ วันธรรมดา <i class="tag p">Pete</i></li>
+<li>เปิดกราฟดูด้วยตาว่า AI มาร์กจุดตรงกับที่เราคิดจริง <i class="tag p">Pete</i></li>
+<li>แหล่งข้อมูล: Quantower สำหรับ Tick ของ GC และ Databento สำหรับออปชันย้อนหลัง ซึ่งคิดเงินเมื่อเครดิตฟรีหมด <i class="tag p">Pete</i></li>
+</ul>
+<div class="quiz" data-ok="2"><p>เสี่ยง 2,000 เพื่อเอา 1,200 ต้องชนะเกินกี่เปอร์เซ็นต์ถึงจะเริ่มกำไร</p><button>40%</button><button>50%</button><button>62.5%</button><p class="why">2,000 ÷ (2,000 + 1,200) = 62.5% ยังไม่รวมค่าธรรมเนียม</p></div>
+</section>
+
+<section id="real-days">
+<h1>ลองทายวันจริง</h1>
+<p class="lead">ดูเสากับเส้น IV แล้วเลือกก่อนว่าจะทำอะไร ค่อยดูเฉลย เสาและค่า IV เป็นค่าประมาณจากจอจริงและคลิป</p>
+<div id="days"></div>
+</section>
+
+<section id="today">
+<h1>เช็กลิสต์ของวันนี้</h1>
+<p class="lead">อ่านค่าจาก QuikStrike แล้วกรอก หน้านี้จะบอกว่า<b>เข้ากฎข้อไหน</b> ไม่ใช่คำสั่งให้เข้าไม้</p>
+<figure class="lab" data-lab="today"></figure>
+<h2>ก่อนกดเข้า ตอบให้ครบ</h2>
+<ul class="pts">
+<li>เข้าที่แนวหรือเสา ไม่ใช่กลางทาง</li>
+<li>เสานั้นใช้ไปแล้วหรือยัง (ราคาเคยเข้ามาห่างไม่เกิน 2 ดอลลาร์)</li>
+<li>เป้าอยู่ตรงไหน ถ้าไม่มีเป้า ไม่เข้า</li>
+<li>SL อยู่ห่างครึ่ง Block และไม่ได้ซ่อนหลังไส้ที่ทุกคนเห็น</li>
+<li>วันนี้ราคาวิ่งครบระยะของ Vol หรือยัง</li>
+<li>ถ้าแพ้ไม้นี้ จะแก้ที่ไหน หรือจะหยุด</li>
+</ul>
+</section>
+
+<section id="words">
+<h1>คำที่เจอบ่อย</h1>
+<dl>
+<dt>Strike</dt><dd>ราคาที่ล็อกไว้ในใบจอง เสาแต่ละต้นอยู่ที่ Strike หนึ่ง</dd>
+<dt>Put / Call</dt><dd>สิทธิ์ขาย (สีส้ม) และสิทธิ์ซื้อ (สีน้ำเงิน)</dd>
+<dt>Intraday Volume</dt><dd>จำนวนสัญญาที่ซื้อขายวันนี้</dd>
+<dt>Open Interest (OI)</dt><dd>จำนวนสัญญาที่ยังเปิดค้างอยู่</dd>
+<dt>IV</dt><dd>ความผันผวนที่ตลาดคาด ซ่อนอยู่ในราคาออปชัน เส้นสีแดงบนจอ</dd>
+<dt>Vol / Vol Settle</dt><dd>เส้นทึบคือค่าล่าสุด เส้นประคือค่าตอนสรุปราคา</dd>
+<dt>ATM</dt><dd>At the Money ราคาตรงกลางจอ เท่ากับราคา Futures ตอนนั้น</dd>
+<dt>Delta</dt><dd>ใช้ดูคร่าวๆ ว่ามีโอกาสไปถึงแค่ไหน 5 Delta ราว 5%</dd>
+<dt>DTE</dt><dd>เหลือกี่วันหมดอายุ 0DTE คือหมดวันนี้</dd>
+<dt>G4RZ6</dt><dd>รหัสสัญญา: ทอง, สัปดาห์ที่ 4, วันพฤหัส, ธันวาคม, 2026</dd>
+<dt>Block</dt><dd>25 ดอลลาร์ของราคาทอง</dd>
+<dt>ถึงเสา</dt><dd>ราคาเข้ามาห่างเสาไม่เกิน 2 ดอลลาร์</dd>
+<dt>Pinning</dt><dd>เสาที่ดูดราคาไว้เหมือนแม่เหล็ก</dd>
+<dt>Recovery</dt><dd>โดน SL แล้วกลับหน้าเล่นอีกทาง</dd>
+<dt>RR</dt><dd>เสี่ยงเท่าไรเพื่อเอาเท่าไร 1:2 คือเสี่ยง 1 เอา 2</dd>
+<dt>Edge</dt><dd>ความได้เปรียบ เหตุผลที่ทำให้โอกาสชนะดีกว่าเดาสุ่ม</dd>
+</dl>
+</section>
+</main>
+<script>
+{
+/*pure*/
+const BL=25,HB=12.5;
+const r2=x=>Math.round(x*100)/100;
+const slope=(l,r)=>r2(r-l);
+// กฎเดียวที่ใช้ทั้งเว็บ: <2 ไม่มีทิศ, 2–4 รอ, 4+ ตาม
+function verdict(l,r,pillar){
+  const s=slope(l,r),a=Math.abs(s),dir=s>0?'up':'down';
+  if(a<2)return{k:pillar===undefined?'flat':pillar>=100?'both':'skip',s,a,dir:null};
+  return{k:a<4?'wait':'go',s,a,dir};
+}
+const dayRange=(px,v)=>px*v/16/100;
+const sd1=(px,v)=>px*v/100/Math.sqrt(365);
+const need=(risk,win)=>risk/(risk+win)*100;
+const PAY={apple:{k:20,f:2,at:t=>5+t,put:0},call:{k:3700,f:5,at:t=>3670+t*2,put:0},put:{k:3700,f:5,at:t=>3670+t*2,put:1}};
+const pay=(o,p)=>Math.max(0,o.put?o.k-p:p-o.k)-o.f;
+function recover(d,vol,iv){ // Buy 3700, ราคาลงมา d ดอลลาร์
+  if(d<HB)return{k:'hold'};
+  if(iv==='up')return{k:'no'};
+  return{k:vol==='high'||iv==='down'?'now':'wait',risk:3712.5-(3700-d),win:3700-d-3675};
+}
+const HOLD=[[-75,5],[-50,20],[-25,35],[0,50],[25,72],[50,90],[75,96]];
+function hold(px,k){const x=px-k;if(x<=-75)return 5;if(x>=75)return 96;
+  const i=HOLD.findIndex(p=>p[0]>=x),[b,d]=HOLD[i],[a,c]=HOLD[i-1]||[b,d];return Math.round(b===a?d:c+(d-c)*(x-a)/(b-a))}
+/*end*/
+
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const P=x=>Number.isInteger(r2(x))?String(r2(x)):r2(x).toFixed(1);
+const N=x=>Math.round(x).toLocaleString('en-US');
+const sg=(x,d=1)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(d);
+const C={ink:'var(--ink)',dim:'var(--dim)',line:'var(--line)',put:'var(--put)',call:'var(--call)',iv:'var(--iv)',cream:'var(--cream)',win:'var(--win)',lose:'var(--lose)',panel:'var(--panel)',bg:'var(--bg)',band:'var(--band)'};
+const Ln=(a,b,c,d,s=C.line,w=1,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" ${e}/>`;
+const Tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const Re=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${o}/>`;
+const Ci=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const Pa=(d,s,w=2,o='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${o}/>`;
+const poly=a=>'M'+a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+const MID='text-anchor="middle"',END='text-anchor="end"',DASH='stroke-dasharray="6 5"';
+const arrow=(x1,y1,x2,y2,c,w=3)=>{const a=Math.atan2(y2-y1,x2-x1),h=6+w*1.8,q=s=>`${(x2-h*Math.cos(a+s)).toFixed(1)},${(y2-h*Math.sin(a+s)).toFixed(1)}`;
+  return Ln(x1,y1,(x2-h*.7*Math.cos(a)).toFixed(1),(y2-h*.7*Math.sin(a)).toFixed(1),c,w)+`<polygon points="${x2},${y2} ${q(.5)} ${q(-.5)}" fill="${c}"/>`};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const li=(ok,t)=>`<li class="${ok?'y':''}">${t}</li>`;
+const cls=d=>d==='up'?'up':d==='down'?'dn':'';
+
+/* ---------- วันจริง ---------- */
+const OPT={up:'มองขึ้นอย่างเดียว',down:'มองลงอย่างเดียว',both:'เล่นสองหน้าตามเสา',skip:'ยังไม่เล่น หรือรอก่อน'};
+const DAYS=[
+{n:'12 พ.ย.',t:'09:00 น.',l:30.29,m:27.16,r:25.32,atm:3985,bars:[[4000,0,0,450]],kind:'OI',ok:'down',
+ why:'ชัน −5.0 และมีเสา OI 4000 ราว 400–500 สัญญากันอยู่ข้างบน',did:'Pete Sell อย่างเดียวทั้งวัน ใช้ 4000 เป็นหลังพิง เป้า 3950 คนที่รับ Buy แก้ที่ 3950 โดน SL'},
+{n:'16 พ.ย.',t:'06:00–09:00 น.',l:18.34,m:17.24,r:16.68,atm:3887.6,bars:[[3910,0,0,72]],kind:'Intraday',ok:'skip',
+ why:'ชันแค่ −1.7 และเสา Intraday สูงสุดมี 72 สัญญา ยังไม่มีอะไรบอกชัด',did:'Pete รอจนราคาชน 3900 แล้วถูกตบลง พอเห็นว่าแนวนั้นใช้ได้ จึง Sell แถว 3890 ส่วนเป้าไปหาจาก OI ได้ 3850'},
+{n:'17 พ.ย.',t:'10:00 น.',l:31.09,m:29.67,r:30.39,atm:3868.3,bars:[[3825,0,0,44]],kind:'Intraday',ok:'skip',
+ why:'ชัน −0.7 เส้นเป็นรูปยิ้ม และเสามีแค่ 40 กว่าสัญญา',did:'Pete ลอง Sell หนึ่งไม้ โดน SL แล้วเลิกทั้งวัน ราคา Sideway จริง'},
+{n:'16 ธ.ค.',t:'ภาพของคุณ',l:37.6,m:34,r:32.1,atm:3700,bars:[[3600,125,0],[3700,295,0],[3775,0,111],[3800,0,243]],kind:'OI',ok:'down',
+ why:'ชัน −5.5 แรงและชัด ในภาพราคาลงมาถึงเสา 3700 แล้ว เป้าถัดไปคือ 3600',did:'วันนั้นราคาลงมาราว 38 ดอลลาร์จนชนเสา 3700 คุณบอกเองว่าเล่นง่ายเพราะมีทั้งเสาและแนวทาง'},
+{n:'17 ธ.ค.',t:'ภาพของคุณ',l:32.7,m:32.6,r:34.35,atm:3700,bars:[[3680,142,0],[3700,0,126]],kind:'Intraday',ok:'both',
+ why:'ชัน +1.6 ยังไม่ถึง 2 แต่มีเสาเกิน 100 ทั้งสองฝั่ง จึงเล่นตามเสาได้',did:'เช้า Pete รับ Buy แถว 3675 ไปหาเสา 3700 หลังจากนั้น 3700 กลายเป็นแม่เหล็ก ไม่ต้องทำอะไร'},
+{n:'24 ธ.ค. เช้า',t:'10:00 น.',l:24.4,m:23.8,r:27.7,atm:3641.4,bars:[[3575,286,0],[3600,246,0],[3650,280,88],[3700,0,160],[3725,0,383]],kind:'OI',ok:'up',
+ why:'ชัน +3.3 อยู่ช่วง 2–4 มองขึ้น แต่รอย่อมาที่แนวก่อนเข้า',did:'ตรงกับไม้ Buy 3625 ของ Pete ที่เข้าก่อนข้อมูลมา เป้า 3650'},
+{n:'24 ธ.ค. เย็น',t:'ภาพที่ Pete เสริม',l:25.9,m:21.9,r:23.4,dl:23.8,dm:25.65,dr:30.8,atm:3662.8,bars:[[3605,165,0],[3625,61,2],[3650,81,108],[3665,32,81],[3670,53,31],[3675,8,74],[3690,5,82],[3700,1,171],[3710,0,55]],kind:'Intraday',ok:'skip',q:'ถ้าราคากลับมาที่ 3650 คุณจะทำอะไร',
+ why:'เส้นทึบเอียงลง −2.5 แต่เส้นประเอียงขึ้น +7.0 สองเส้นสวนกันชัด Pete บอกตั้งแต่ EP1 ว่าเจอแบบนี้เขาไม่เล่น',
+ did:'Pete บอกว่าถ้าราคามาที่ 3650 ในสภาพนี้ ถือว่าไม่มี Edge ไม่เล่นก็ได้ เขาไม่ได้บอกเหตุผลในโน้ต แต่ตรงกับกฎสองเส้นสวนกันของ EP1'}
+];
+
+/* ---------- กราฟ IV ---------- */
+function ivChart(w,o){ // o:{l,m,r,dl,dm,dr,atm,bars,H,gauge,ask}
+  const H=o.H,g=o.gauge?58:0,top=26,bot=H-g-34,nar=w<520,x0=14,x1=w-14;
+  let a='';
+  const at=o.atm||0,bars=o.bars||[];
+  let lo=-58,hi=58;for(const b of bars){lo=Math.min(lo,b[0]-at-10);hi=Math.max(hi,b[0]-at+10)}
+  const X=d=>x0+(d-lo)/(hi-lo)*(x1-x0);
+  const all=[o.l,o.r,o.dl,o.dr].filter(v=>v!=null),c=(Math.min(...all)+Math.max(...all))/2,span=Math.max(6.5,(Math.max(...all)-Math.min(...all))/2+1.6);
+  const ivb=bars.length?bot-(bot-top)*.2:bot-8,Y=v=>clamp(top+8+(c+span-v)/(2*span)*(ivb-top-8),top-6,bot-2);
+  a+=Re(X(-40),top-10,X(40)-X(-40),bot-top+10,C.panel);
+  a+=Ln(x0,bot,x1,bot,C.dim);
+  if(bars.length){const mx=Math.max(120,...bars.map(b=>b[1]+b[2]+(b[3]||0))),bh=(bot-top)*.62,bw=clamp((x1-x0)/bars.length*.28,9,22);
+    if(!o.faint){const y=bot-100/mx*bh;a+=Ln(x0,y,x1,y,C.dim,1,'stroke-dasharray="2 5"')+Tx(x0+2,y-5,'100','class="s"')}
+    let used=[];for(const b of [...bars].sort((p,q)=>(q[1]+q[2]+(q[3]||0))-(p[1]+p[2]+(p[3]||0)))){const x=X(b[0]-at)-bw/2;let y=bot;
+      for(const [v,f] of [[b[1],C.put],[b[2],C.call],[b[3]||0,C.dim]]){const h=v/mx*bh;y-=h;if(h>0)a+=Re(x.toFixed(1),y.toFixed(1),bw,h.toFixed(1),f,o.faint?'opacity=".55"':'opacity=".9"')}
+      if(!o.faint&&used.every(u=>Math.abs(u-x)>39)&&Math.abs(X(0)-x-bw/2)>60){used.push(x);a+=Tx(clamp(x+bw/2,x0+16,x1-16),bot+18,b[0],MID+' class="s"')}}}
+  a+=Ln(X(0),top-10,X(0),bot,C.ink,1.5,'stroke-dasharray="3 4"')+Tx(X(0),bot+18,o.atm?`ราคา ${P(o.atm)}`:'ราคาตอนนี้',MID);
+  const cur=(l,m,r)=>{const A=((l+r)/2-m)/1600,B=(r-l)/80,e=[];const L=Math.max(lo,-56),R=Math.min(hi,56);for(let i=0;i<=40;i++){const d=L+(R-L)*i/40;e.push([X(d),Y(A*d*d+B*d+m)])}return poly(e)};
+  if(o.dl!=null){a+=Pa(cur(o.dl,o.dm,o.dr),C.iv,2.5,DASH);for(const[d,v]of[[-40,o.dl],[40,o.dr]])a+=Ci(X(d),Y(v),4.5,C.iv)}
+  a+=Pa(cur(o.l,o.m,o.r),C.iv,3.5);
+  const s=slope(o.l,o.r),yl=Y(o.l),yr=Y(o.r);
+  for(const[d,v,y,an]of[[-40,o.l,yl,0],[40,o.r,yr,1]]){a+=Ci(X(d),y,7,C.iv,`stroke="${C.ink}" stroke-width="2"`);
+    if(!o.ask||o.dl==null)a+=Tx(X(d)+(an?-20:0),y-14,v.toFixed(1),`${MID} class="b"`)}
+  if(o.ask&&o.dl!=null)a+=Tx(X(-40)+8,yl-12,'ทึบ '+o.l,'class="s"')+Tx(X(-40)+8,Y(o.dl)+22,'ประ '+o.dl,'class="s"')+Tx(X(40)-8,yr+22,'ทึบ '+o.r,END+' class="s"')+Tx(X(40)-8,Y(o.dr)-12,'ประ '+o.dr,END+' class="s"');
+  if(!o.ask){const xb=X(40)+(nar?12:16);if(Math.abs(yl-yr)>10)a+=Ln(X(-40),yl,xb,yl,C.dim,1,DASH)+Ln(xb,yl,xb,yr,C.cream,3);
+    if(Math.abs(s)>=2)a+=arrow(X(0)+(s>0?14:-14),bot-16,X(s>0?33:-33),bot-16,s>0?C.win:C.lose,6)}
+  if(!bars.length||o.faint)a+=Tx(X(-40),bot+18,nar?'−40':'−40 (ราคาต่ำกว่า)',(nar?MID:'text-anchor="middle"')+' class="s"')+Tx(X(40),bot+18,nar?'+40':'+40 (ราคาสูงกว่า)',MID+' class="s"');
+  if(g){const y=H-46,G=v=>x0+(clamp(v,-8,8)+8)/16*(x1-x0);
+    for(const[p,q,t,f,u]of[[-8,-4,'ลงแรง',C.lose,1],[-4,-2,'ลง',C.lose,.55],[-2,2,'ไม่มีทิศ',C.line,1],[2,4,'ขึ้น',C.win,.55],[4,8,'ขึ้นแรง',C.win,1]])a+=Re(G(p)+1,y,G(q)-G(p)-2,14,f,`opacity="${u}"`)+Tx((G(p)+G(q))/2,y+32,t,MID+' class="s"');
+    a+=`<polygon points="${G(s)},${y+3} ${G(s)-9},${y-12} ${G(s)+9},${y-12}" fill="${C.cream}"/>`}
+  return a;
+}
+function ivSay(v){
+  const h=v.dir==='up'?'<span class="up">มองขึ้นอย่างเดียว</span>':v.dir==='down'?'<span class="dn">มองลงอย่างเดียว</span>':'ยังไม่มีทิศ';
+  const d={wait:`รอราคา${v.dir==='up'?'ย่อลง':'เด้งขึ้น'}มาที่แนวก่อน แล้วค่อย ${v.dir==='up'?'Buy':'Sell'} ห้ามสวน และไม่เดิน Recovery`,
+    go:`ชันมาก ราคามักวิ่งไม่ค่อย${v.dir==='up'?'ย่อ':'เด้ง'} ${v.dir==='up'?'Buy':'Sell'} ตามได้เลย ห้ามสวนเด็ดขาด`,
+    flat:'ต่างกันไม่ถึง 2 อย่าใช้ IV เลือกฝั่ง ถ้ามีเสาเกิน 100 เล่นสองหน้าตามเสา ถ้าไม่มี ไม่เล่น'}[v.k];
+  return `<h3>${h}</h3><p>${d}</p>`;
+}
+/* ---------- แผนที่ราคาแนวตั้ง ---------- */
+function ladder(w,H,lo,hi,step=25,x=54){const Y=p=>H-16-(p-lo)/(hi-lo)*(H-32);let a='';
+  for(let p=Math.ceil(lo/step)*step;p<=hi;p+=step)a+=Ln(x,Y(p),w-12,Y(p),C.line,1.5)+Tx(x-8,Y(p)+5,p,END+' class="s"');return{a,Y,x}}
+const tagAt=(x,y,t,f,w2=92)=>Re(x,y-13,w2,26,f,'rx="5"')+Tx(x+w2/2,y+5,t,`${MID} style="fill:#11272d;font-weight:600"`);
+
+const apple=(x,y,r,on)=>`<g transform="translate(${x} ${y}) scale(${r/20})" opacity="${on?1:.22}"><path d="M0-12C-8-19-20-14-19 0C-18 13-8 20 0 16C8 20 18 13 19 0C20-14 8-19 0-12Z" fill="${on?'#e8505b':C.dim}"/><path d="M-12-6C-14 0-13 6-9 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M0-12C0-18 2-22 5-24" stroke="#7a4a2b" stroke-width="3" fill="none"/><path d="M4-19C9-26 17-24 18-22C14-16 8-15 4-19Z" fill="#7cc56b"/></g>`;
+const bar3=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-26 12L-18-10H18L26 12Z" fill="#e9b949"/><path d="M-18-10H18L14-4H-14Z" fill="#fbe39a"/><path d="M-26 12L-18-10L-14-4L-20 12Z" fill="#c8942b"/></g>`;
+const ticket=(x,y,w,h,a,b,dead)=>`<g opacity="${dead?.45:1}"><path d="M${x} ${y}h${w}v${h/2-9}a9 9 0 0 0 0 18v${h/2-9}h${-w}v${-(h/2-9)}a9 9 0 0 0 0-18Z" fill="${C.cream}"/>${Ln(x+w*.72,y+8,x+w*.72,y+h-8,'#b59c5c',1.5,'stroke-dasharray="3 4"')}${Tx(x+16,y+h/2-6,a,'style="fill:#5b4a1c;font-size:13px"')}${Tx(x+16,y+h/2+17,b,'style="fill:#11272d;font:700 19px var(--head)"')}${dead?Ln(x+10,y+h-12,x+w-10,y+12,C.lose,4):''}</g>`;
+
+const D={
+hero:{alt:'กราฟเสา Put และ Call กับเส้น IV ที่เอียงตามแถบเลื่อน',s:{v:-5},h:w=>w<520?360:400,
+ c:[{k:'v',type:'range',label:'เอียงเส้น IV',min:-8,max:8,step:.1,fmt:s=>sg(s.v)}],
+ d:(w,s,H)=>ivChart(w,{l:28-s.v/2,r:28+s.v/2,m:26.8,H,gauge:1,faint:1,bars:[[-50,95,8],[-37,40,20],[-25,130,30],[-12,45,38],[13,30,70],[25,24,140],[38,15,52],[50,6,190]]}),
+ t:s=>ivSay(verdict(28-s.v/2,28+s.v/2))},
+
+iv:{alt:'เส้น IV ที่ปรับค่าฝั่งซ้ายและขวาได้',s:{l:37.6,r:32.1,b:.85},h:()=>370,
+ c:[{type:'pre',label:'ลองค่าจากวันจริง',opts:DAYS.slice(0,6).map(d=>[d.n.replace(' เช้า',''),{l:d.l,r:d.r,b:(d.l+d.r)/2-d.m}])},
+  {k:'l',type:'range',label:'IV ฝั่งซ้าย (−40)',min:14,max:46,step:.05,fmt:s=>s.l.toFixed(2)},{k:'r',type:'range',label:'IV ฝั่งขวา (+40)',min:14,max:46,step:.05,fmt:s=>s.r.toFixed(2)}],
+ d:(w,s,H)=>ivChart(w,{l:s.l,r:s.r,m:(s.l+s.r)/2-s.b,H,gauge:1}),
+ t:s=>{const v=verdict(s.l,s.r);return `<p>${s.r.toFixed(2)} − ${s.l.toFixed(2)} = <b>${sg(v.s,v.a%1&&v.a<2.05&&v.a>1.94?2:1)}</b></p>`+ivSay(v)}},
+
+pay:{alt:'กราฟกำไรขาดทุนของคนซื้อใบจอง',s:{o:'apple',t:25},h:()=>360,
+ c:[{k:'o',type:'seg',label:'ใบจองอะไร',opts:[['apple','แอปเปิล'],['call','Call ทอง'],['put','Put ทอง']]},{k:'t',type:'range',label:'ราคาตลาดวันหมดอายุ',min:0,max:30,step:.5,fmt:s=>P(PAY[s.o].at(s.t))+(s.o==='apple'?' บาท':'')}],
+ d:(w,s,H)=>{const o=PAY[s.o],p=o.at(s.t),g=pay(o,p),ap=s.o==='apple',use=g+o.f>0;let a='';
+  const tw=Math.min(190,w*.5);a+=ticket(16,16,tw,72,o.put?'ใบจองขายที่':'ใบจองซื้อที่',o.k+(ap?' บาท':''),!use);
+  const cx=w-Math.min(100,w*.2);a+=(ap?apple(cx,44,22,1):bar3(cx,44,1))+Tx(cx,84,'ตลาด '+P(p),MID+' class="b"');
+  const t0=112,b=H-34,x0=44,x1=w-16,X=t=>x0+t/30*(x1-x0),mx=pay(o,o.at(o.put?0:30)),mn=-o.f,pad=(mx-mn)*.12,Y=v=>t0+(mx+pad-v)/(mx-mn+2*pad)*(b-t0);
+  a+=Re(x0,t0,x1-x0,Y(0)-t0,C.win,'opacity=".1"')+Re(x0,Y(0),x1-x0,b-Y(0),C.lose,'opacity=".14"')+Ln(x0,Y(0),x1,Y(0),C.dim)+Tx(x0-8,Y(0)+5,'0',END+' class="s"')+Tx(x0-8,Y(mn)+5,'−'+o.f,END+' class="s"')+Tx(x0-8,Y(mx)+5,'+'+mx,END+' class="s"');
+  const e=[];for(let t=0;t<=30;t+=.5)e.push([X(t),Y(pay(o,o.at(t)))]);a+=Pa(poly(e),C.cream,3);
+  a+=Ln(X(15),t0,X(15),b,C.dim,1,'stroke-dasharray="3 4"')+Tx(X(15),b+20,'ราคาที่จอง '+o.k,MID+' class="s"');
+  a+=Tx(x0,b+20,P(o.at(0)),'class="s"')+Tx(x1,b+20,P(o.at(30)),END+' class="s"');
+  a+=Ci(X(s.t),Y(g),9,g>0?C.win:g<0?C.lose:C.ink,`stroke="${C.ink}" stroke-width="2"`);return a+Tx(clamp(X(s.t),x0+30,x1-30),Y(g)-18,sg(g,g%1?1:0),MID+' class="b"')},
+ t:s=>{const o=PAY[s.o],p=o.at(s.t),g=pay(o,p),got=g+o.f,u=s.o==='apple'?' บาท':' ดอลลาร์',ver=o.put?'ขาย':'ซื้อ';
+  return `<h3 class="${g>0?'up':g<0?'dn':''}">${g>0?'กำไร '+P(g):g<0?'เสีย '+P(-g):'เท่าทุนพอดี'}${g?u:''}</h3>`+(got>0?`<p>ตลาด ${P(p)} แต่คุณ${ver}ได้ที่ ${o.k} ได้ส่วนต่าง ${P(got)} หักค่าจอง ${o.f}</p>`:`<p>ไม่ใช้ใบจอง เพราะ${ver}ในตลาดดีกว่าหรือเท่ากัน เสียแค่ค่าจอง ${o.f}</p>`)}},
+
+pillars:{alt:'เสา Put ซ้อน Call ที่แต่ละราคา กับเส้น 100 สัญญา',s:{p:70,c:60,big:false},h:()=>330,
+ c:[{k:'p',type:'range',label:'Put ที่ 3700',min:0,max:200,step:1,fmt:s=>s.p},{k:'c',type:'range',label:'Call ที่ 3700',min:0,max:200,step:1,fmt:s=>s.c},{k:'big',type:'chk',label:'มีเสายักษ์โผล่มาที่ 3750'}],
+ d:(w,s,H)=>{const B=[[3625,38,6],[3650,90,45],[3675,22,30],[3700,s.p,s.c],[3725,12,48],[3750,s.big?80:10,s.big?620:96],[3775,4,26]],mx=Math.max(210,...B.map(b=>b[1]+b[2]))*1.08,b0=H-34,t=20,h=b0-t,st=(w-24)/7;let a='';
+  B.forEach((b,i)=>{const cx=12+st*(i+.5),bw=st*.5,me=i===3;if(me)a+=Re(cx-st*.46,t,st*.92,h,C.panel,'rx="6"');const hp=b[1]/mx*h,hc=b[2]/mx*h;
+   a+=Re(cx-bw/2,b0-hp,bw,hp,C.put)+Re(cx-bw/2,b0-hp-hc,bw,hc,C.call)+Tx(cx,b0-hp-hc-8,b[1]+b[2],MID+(me?' class="b"':' class="s"'))+Tx(cx,b0+20,b[0],MID+(me?'':' class="s"'))});
+  const y=b0-100/mx*h;return a+Ln(8,y,w-8,y,C.cream,2,DASH)+Tx(12,y-7,'100','style="fill:var(--cream)"')},
+ t:s=>{const n=s.p+s.c,two=Math.min(s.p,s.c)*3>=Math.max(s.p,s.c)&&n>0;return `<h3>${s.p} + ${s.c} = ${n}</h3><p>${n>=100?'<b class="up">นับเป็นเสา</b> ใช้เป็นแนวหรือเป้าได้':'<b class="dn">ยังไม่นับ</b> เว้นแต่ทั้งจอมีเสานี้เด่นอยู่ต้นเดียว'}</p>${n>=100?`<p>${two?'มีสองสี ผ่านยากกว่าปกติ':'เป็นสีเดียว ผ่านง่ายกว่าเสาสองสี'}</p>`:''}${s.big?'<p>เสายักษ์ทำให้ทุกต้นดูเตี้ยลง แต่ตัวเลขไม่เปลี่ยน</p>':''}<p style="color:var(--dim);font-size:15px">ตัวเลขสมมติ จอจริงแยกสองสีเป็นสองแท่งข้างกัน</p>`}},
+
+vol:{alt:'กำแพงที่แข็งหรือแตกตามค่า Vol และแถบระยะวิ่งของวัน',s:{v:24,u:20},h:()=>320,
+ c:[{k:'v',type:'range',label:'Vol',min:10,max:60,step:.5,fmt:s=>P(s.v)},{k:'u',type:'range',label:'วันนี้วิ่งไปแล้ว (ขึ้นรวมลง)',min:0,max:150,step:1,fmt:s=>s.u+' ดอลลาร์'},{type:'pre',label:'ตัวอย่าง',opts:[['18 ธ.ค.',{v:35,u:80}],['วันข่าว Vol 56',{v:56,u:0}]]}],
+ d:(w,s,H)=>{const hi=s.v>=30,wx=w*.6,bw=54,gy=170;let a=Re(0,0,w,gy,C.panel)+Ln(0,gy,w,gy,C.line,2);
+  for(let r=0;r<7;r++)for(let c=0;c<2;c++){const gap=hi&&r>1&&r<5;const x=wx+c*27-(r%2?13:0),y=gy-22*(r+1);if(!gap)a+=Re(x,y,25,20,r%2?'#a8674e':'#b8765a','rx="2"');}
+  if(hi)for(const[x,y,q]of[[74,30,20],[92,62,-15],[70,82,40],[104,96,10]])a+=Re(wx+x,gy-y,18,14,'#a8674e',`rx="2" transform="rotate(${q} ${wx+x} ${gy-y})"`);
+  const y=gy-78;a+=hi?arrow(w*.1,y,Math.min(w-14,wx+bw+w*.24),y,C.cream,6):Pa(`M${w*.1} ${y}H${wx-22}`,C.cream,6)+arrow(wx-22,y,w*.26,y+48,C.cream,6);
+  a+=Tx(w*.1,28,hi?'แนวแตกง่าย':'แนวมักอยู่','class="x"');
+  const R=dayRange(3700,s.v),mx=Math.max(150,R,s.u)*1.02,x0=14,X=d=>x0+d/mx*(w-28),yb=222;
+  a+=Tx(x0,yb-14,`วันนี้น่าจะวิ่งรวมราว ${N(R)} ดอลลาร์`)+Re(x0,yb,X(R)-x0,30,C.call,'rx="4" opacity=".45"')+Re(x0,yb,X(Math.min(s.u,R))-x0,30,C.call,'rx="4"');
+  if(s.u>R)a+=Re(X(R),yb,X(s.u)-X(R),30,C.lose,'rx="4"');
+  for(let d=25;d<mx;d+=25)a+=Ln(X(d),yb+34,X(d),yb+42,C.dim)+((d/25)%2===0||w>560?Tx(X(d),yb+60,d,MID+' class="s"'):'');return a+Tx(x0,yb+82,'ขีดละ 1 Block','class="s"')},
+ t:s=>{const R=dayRange(3700,s.v),z=R-s.u;return `<h3>${P(s.v)} ÷ 16 = ${(s.v/16).toFixed(2)}%</h3><p>ของราคา 3700 คือ <b>${N(R)} ดอลลาร์</b> หรือ ${(R/25).toFixed(1)} Block</p><p>${z<=2?'<b class="dn">วิ่งครบระยะแล้ว</b> ไม่ควรหวังว่าจะไปต่ออีกไกล':z<25?`เหลืออีกราว ${N(z)} ไม่ถึง 1 Block เป้าไกลๆ เริ่มยาก`:`เหลือให้วิ่งอีกราว ${N(z)} ดอลลาร์`}</p>${s.v===35&&s.u===80?'<p>วันนั้นลง 60 ขึ้น 20 รวม 80 Pete จึงหยุด</p>':''}`}},
+
+block:{alt:'บันไดราคาทีละ 25 ดอลลาร์ แสดงจุดเข้า SL และ TP',s:{o:'buy',sl:'12.5',tp:'25',e:3700,m:4},h:()=>380,
+ c:[{k:'o',type:'seg',label:'ฝั่ง',opts:[['buy','Buy'],['sell','Sell']]},{k:'e',type:'range',label:'เข้าที่แนว',min:3675,max:3725,step:25,fmt:s=>s.e},{k:'sl',type:'seg',label:'SL',opts:[['12.5','ครึ่ง Block'],['25','1 Block']]},{k:'tp',type:'seg',label:'TP',opts:[['8','8 ดอลลาร์'],['12.5','ครึ่ง'],['25','1 Block'],['50','2 Block']]},{k:'m',type:'range',label:'ราคาหลังเข้า',min:-55,max:55,step:.5,fmt:s=>P(s.e+s.m)}],
+ d:(w,s,H)=>{const{a,Y,x}=ladder(w,H,3612,3788),d=s.o==='buy'?1:-1,sl=s.e-d*s.sl,tp=s.e+d*s.tp,L=x+w*.12,W=w*.42,z=(p,q,f)=>Re(L,Math.min(Y(p),Y(q)),W,Math.abs(Y(p)-Y(q)),f,'opacity=".38"');
+  const px=s.e+s.m,near=s.tp==='8'||s.tp==='12.5';let b=a+z(s.e,sl,C.lose)+z(s.e,tp,C.win)+Ln(L,Y(s.e),L+W,Y(s.e),C.ink,3)+Tx(L+8,Y(s.e)+(d>0?-7:18),`${s.o==='buy'?'Buy':'Sell'} ${s.e}`,near?'style="font-weight:600;font-size:13px"':'style="font-weight:600"');
+  b+=Tx(L+W-6,Y(sl)+(d>0?16:-6),'SL '+P(sl),`${END} style="fill:var(--lose);font-weight:600"`)+Tx(L+W-6,Y(tp)+(d>0?-6:16),'TP '+P(tp),`${END} style="fill:var(--win);font-weight:600"`);
+  const cx=L+W+w*.1;b+=Ln(cx,Y(Math.max(s.e,px)+5),cx,Y(Math.min(s.e,px)-5),s.m>=0?C.win:C.lose,2)+Re(cx-9,Math.min(Y(s.e),Y(px)),18,Math.max(3,Math.abs(Y(s.e)-Y(px))),s.m>=0?C.win:C.lose,'rx="2"');return b+Tx(cx+16,Y(px)+5,P(px),'class="b"')},
+ t:s=>{const d=s.o==='buy'?1:-1,g=d*s.m,rk=+s.sl,rw=+s.tp,res=g<=-rk?`<h3 class="dn">ชน SL เสีย ${P(rk)}</h3>`:g>=rw?`<h3 class="up">ถึง TP ได้ ${P(rw)}</h3>`:`<h3>ยังอยู่ในไม้ ${g?sg(g):'0'}</h3>`;return res+`<p>เสี่ยง ${P(rk)} เอา ${P(rw)} = RR 1:${P(rw/rk)}</p><p>ต้องชนะเกิน <b>${need(rk,rw).toFixed(0)}%</b> ถึงจะกำไร</p>`}},
+
+recover:{alt:'ไม้ Buy ที่ 3700 โดน SL แล้วเลือกว่าจะกลับหน้าอย่างไร',s:{d:6,vol:'low',iv:'flat'},h:()=>360,
+ c:[{k:'d',type:'range',label:'ราคาตอนนี้ (Buy ไว้ที่ 3700)',min:0,max:22,step:.5,fmt:s=>P(3700-s.d)},{k:'iv',type:'seg',label:'IV วันนี้',opts:[['flat','ไม่ชัน'],['up','ชันขึ้น'],['down','ชันลงมาก']]},{k:'vol',type:'seg',label:'Vol',opts:[['low','ต่ำกว่า 30'],['high','เกิน 30']]}],
+ d:(w,s,H)=>{const{a,Y,x}=ladder(w,H,3666,3722),px=3700-s.d,q=recover(s.d,s.vol,s.iv);let b=a+Ln(x,Y(3687.5),w-12,Y(3687.5),C.dim,1,DASH)+Tx(x-8,Y(3687.5)+5,'3687.5',END+' class="s"')+Ln(x,Y(3712.5),w-12,Y(3712.5),C.dim,1,DASH)+Tx(x-8,Y(3712.5)+5,'3712.5',END+' class="s"');
+  const x2=x+w*.28,pts=[[x+4,Y(3707)],[x+w*.09,Y(3710)],[x+w*.16,Y(3700)],[x+w*.2,Y(3703)],[x2,Y(px)]];b+=Pa(poly(pts),C.ink,3)+Ci(x2,Y(px),7,C.cream)+Tx(x+w*.16-4,Y(3700)+20,'Buy','style="fill:var(--win);font-weight:600"');
+  if(q.k==='hold')return b+Tx(x2+14,Y(px)+5,'SL ยังไม่โดน','class="b"');
+  b+=Tx(x+6,Y(3687.5)+18,'โดน SL','style="fill:var(--lose);font-weight:600"');
+  if(q.k==='no')return b+arrow(x2+16,Y(px),x2+w*.12,Y(3675),C.dim,3)+Tx(w-14,Y(3675)-10,'รอ Buy แนวนี้แทน',END+' style="fill:var(--win);font-weight:600"');
+  const now=q.k==='now',xs=now?x2+w*.05:x2+w*.1,en=now?px:3700,bw=w*.15;
+  if(!now)b+=Pa(`M${x2} ${Y(px)}L${xs} ${Y(3700)}`,C.dim,3,DASH);
+  b+=Re(xs,Y(3712.5),bw,Y(en)-Y(3712.5),C.lose,'opacity=".38"')+Re(xs,Y(en),bw,Y(3675)-Y(en),C.win,'opacity=".38"')+Ln(xs,Y(en),xs+bw,Y(en),C.ink,3)+Tx(xs+bw+8,Y(en)+5,'Sell '+P(en),'style="font-weight:600"');return b+Tx(xs+bw+8,Y(3712.5)+14,'SL','style="fill:var(--lose)"')+Tx(xs+bw+8,Y(3675)+18,'TP','style="fill:var(--win)"')},
+ t:s=>{const q=recover(s.d,s.vol,s.iv);if(q.k==='hold')return`<h3>ยังไม่ต้องทำอะไร</h3><p>ราคายังไม่หลุดครึ่ง Block อีก ${P(12.5-s.d)} ดอลลาร์ถึง SL</p>`;
+  if(q.k==='no')return`<h3 class="dn">ห้ามกลับหน้า</h3><p>IV ชันขึ้น การ Sell คือการสวน ให้รอ Buy ที่ 3675 หรือหยุด</p>`;
+  const rr=q.win/q.risk;return`<h3>${q.k==='now'?'Sell ได้เลย':'รอราคากลับมาที่ 3700 ค่อย Sell'}</h3>`+(q.k==='now'?`<p>เสี่ยง ${P(q.risk)} เอา ${P(q.win)} RR 1:${rr.toFixed(1)} ${rr<1?'ไม่สวย แต่แลกกับการไม่ตกรถ':''}</p>`:`<p>เสี่ยง 12.5 เอา 25 RR 1:2 ถ้าเข้าตรงนี้ทันทีจะได้แค่ 1:${rr.toFixed(1)}</p>`)+(s.iv==='down'?'<p>วันชันลงมากแบบนี้ ไม่ควร Buy ที่ 3700 ตั้งแต่แรก</p>':'')}},
+reach:{alt:'ราคาลงมาใกล้เสา 3650 แล้วเด้ง กับโซนบวกลบ 2 ดอลลาร์ และออเดอร์ Limit Buy',s:{lo:3650.8,od:3650},h:()=>350,
+ c:[{k:'lo',type:'range',label:'ราคาลงมาต่ำสุด',min:3645,max:3655,step:.1,fmt:s=>P(s.lo)},{k:'od',type:'range',label:'ตั้ง Limit Buy ไว้ที่',min:3648,max:3654,step:.5,fmt:s=>P(s.od)}],
+ d(w,s,H){const Y=p=>H-20-(p-3643)/18*(H-40),x=54,X=f=>x+f*(w-x-14),lo=r2(s.lo),near=lo<=3652,fill=lo<s.od;let b='';
+  b+=Re(x,Y(3652),w-x-14,Y(3648)-Y(3652),C.call,`opacity="${near?.34:.16}"`);
+  for(const p of[3645,3655,3660])b+=Ln(x,Y(p),w-14,Y(p),C.line)+Tx(x-8,Y(p)+5,p,END+' class="s"');
+  for(const p of[3648,3652])b+=Ln(x,Y(p),w-14,Y(p),C.call,1.5,DASH)+Tx(x-8,Y(p)+5,p,END+' class="s"');
+  b+=Ln(x,Y(3650),w-14,Y(3650),C.call,4)+Tx(x-8,Y(3650)+5,3650,END+' style="font-weight:600"')+Tx(x+8,Y(3650)-9,'เสา 3650','class="s"');
+  const pt=[[0,3659.5],[.1,3657],[.18,3658.4],[.42,lo],[.52,lo+2.4],[.58,lo+1.5],[.7,lo+4.4]].map(([f,p])=>[X(f),Y(p)]);
+  b+=Ln(X(.66),Y(s.od),w-14,Y(s.od),fill?C.win:C.ink,3)+Tx(w-16,Y(s.od)-9,'Limit Buy',`${END} style="font-weight:600;fill:${fill?'var(--win)':'var(--ink)'}"`);
+  return b+Pa(poly(pt),C.cream,3)+Ci(X(.42),Y(lo),7,C.cream)+Tx(X(.42),(near&&lo>3648?Y(3648)-2:Y(lo))+26,'ต่ำสุด '+P(lo),MID+' class="b"')},
+ t(s){const lo=r2(s.lo),g=r2(Math.abs(lo-3650)),near=lo<=3652,fill=lo<s.od,eq=lo===s.od,rk=s.od-3637.5,rw=3675-s.od;
+  return(lo>3652?`<h3 class="dn">ยังไม่ถึงเสา</h3><p>ห่าง ${P(g)} ดอลลาร์ ต้องลงมาอีก ${P(lo-3652)} ถึงจะเข้าโซน</p>`:lo<3648?`<h3 class="up">ถึงแล้ว และเลยเสาลงไป ${P(g)}</h3><p>จุดตัดสินว่าหลุดแนวคือครึ่ง Block ที่ 3637.5</p>`:`<h3 class="up">ถึงเสาแล้ว</h3><p>${g?`ห่างแค่ ${P(g)} ดอลลาร์ อยู่ในโซน 3648–3652`:'ชนเสาพอดี'}</p>`)
+   +`<ul>${li(near,near?'นับว่าถึงเสา':'ยังไม่นับว่าถึงเสา')}${li(fill,fill?'ออเดอร์ติดแล้ว':eq?'แตะราคาออเดอร์พอดี อาจติดหรือไม่ติด':'ออเดอร์ยังไม่ติด')}</ul><p>ถ้าติดที่ ${P(s.od)}: SL 3637.5 เสี่ยง ${P(rk)} TP 3675 ได้ ${P(rw)} RR 1:${P(rw/rk)}</p>`}},
+used:{alt:'เส้นราคาตามเวลา กับเสาที่เปลี่ยนเป็นใช้แล้วเมื่อราคาแตะ',s:{sc:'a',t:30},h:()=>340,
+ c:[{k:'sc',type:'seg',label:'วัน',opts:[['a','16 พ.ย. ชนแล้วถูกตบ'],['b','17 ธ.ค. แม่เหล็ก']]},{k:'t',type:'range',label:'ลากเวลา',min:0,max:100,step:1,fmt:s=>s.t<34?'เช้า':s.t<67?'บ่าย':'เย็น'}],
+ path:{a:[[0,3888],[8,3893],[14,3889],[22,3900],[28,3891],[34,3894],[44,3880],[50,3884],[62,3866],[68,3871],[80,3851],[84,3849],[90,3856],[100,3853]],
+  b:[[0,3692],[8,3681],[15,3675],[24,3689],[32,3700],[38,3706],[44,3698],[50,3704],[56,3695],[62,3703],[68,3699],[74,3707],[80,3700],[86,3692],[92,3685],[100,3690]]},
+ bars:{a:[{p:3900,n:300,x:'รวม OI'},{p:3850,n:260,x:'OI'}],b:[{p:3700,n:350,x:'สองสี',two:1},{p:3680,n:310,x:'เปิดใหม่ช่วงเย็น',from:66},{p:3750,n:215,x:''}]},
+ seen(s){const a=this.path[s.sc],o=[];for(let i=0;i<a.length&&a[i][0]<=s.t;i++)o.push(a[i]);const n=a[o.length];if(n&&o.length){const q=o[o.length-1],f=(s.t-q[0])/(n[0]-q[0]);if(f>0)o.push([s.t,q[1]+(n[1]-q[1])*f])}return o},
+ hit(s,b){const o=this.seen(s).filter(p=>p[0]>=(b.from||0));for(let i=0;i<o.length;i++){if(Math.abs(o[i][1]-b.p)<=2)return true;if(i&&(o[i-1][1]-b.p)*(o[i][1]-b.p)<0)return true}return false},
+ d(w,s,H){const A=s.sc==='a',lo=A?3838:3664,hi=A?3912:3762,{a,Y,x}=ladder(w,H,lo,hi),X=t=>x+6+t/100*(w-x-24);let b=a;
+  for(const q of this.bars[s.sc]){if(q.from&&s.t<q.from)continue;const u=this.hit(s,q),L=q.n/350*(w-x)*.42,y=Y(q.p)-10,xx=w-12-L;b+=q.two?Re(xx,y,L/2,20,C.put,u?`fill-opacity=".12" stroke="${C.put}" stroke-width="2"`:'opacity=".85"')+Re(xx+L/2,y,L/2,20,C.call,u?`fill-opacity=".12" stroke="${C.call}" stroke-width="2"`:'opacity=".85"'):Re(xx,y,L,20,q.p===3680?C.put:q.p===3750?C.call:C.dim,u?`fill-opacity=".12" stroke="${C.ink}" stroke-width="2"`:'opacity=".85"');
+   b+=Tx(w-14,y-7,(u?'ใช้แล้ว ':'ยังไม่ใช้ ')+q.x,END+' class="s"')}
+  const o=this.seen(s).map(p=>[X(p[0]),Y(p[1])]);return b+(o.length>1?Pa(poly(o),C.cream,3):'')+Ci(...o[o.length-1],7,C.cream)},
+ t(s){if(s.sc==='a')return(s.t<21?'<h3>ยังไม่มีอะไรยืนยัน</h3><p>IV ชันแค่ −1.7 เสา Intraday ยังน้อย Pete รอ</p>':s.t<80?'<h3>3900 ใช้แล้ว กลายเป็นหลังพิง</h3><p>ชนแล้วถูกตบลง เป้าที่ยังไม่ถูกใช้คือ 3850 Pete จึง Sell แถว 3890</p>':'<h3>ถึง 3850 แล้ว จบไม้</h3><p>เสาเป้าถูกใช้ไปแล้ว เก็บกำไรก่อนถึงนิดหนึ่งปลอดภัยกว่า</p>')+'<p style="color:var(--dim);font-size:15px">เส้นราคาและความยาวเสาวาดให้เห็นแนวคิด ไม่ใช่ค่าจริงทุกจุด</p>';
+  return(s.t<31?'<h3>เช้า: เสา 3700 ยังไม่ถูกใช้</h3><p>Pete รับ Buy แถว 3675 ไปหามัน</p>':s.t<66?'<h3>3700 คือแม่เหล็ก</h3><p>ขึ้นก็ถูกดึงกลับ ลงก็ถูกดึงกลับ เล่นแถวนี้มีแต่เสีย</p>':'<h3>เย็น: มีเสาใหม่ที่ 3680</h3><p>ยังไม่มีใครแตะ ราคามีโอกาสไปหา Pete จึง Sell สั้นๆ แล้วเลิก</p>')+'<p style="color:var(--dim);font-size:15px">เส้นราคาและความยาวเสาวาดให้เห็นแนวคิด ไม่ใช่ค่าจริงทุกจุด</p>'}},
+
+seller:{alt:'แม่ค้าแอปเปิลทยอยตุนของตามราคาที่ขึ้น',s:{i:0},h:()=>280,
+ c:[{k:'i',type:'step',label:'แม่ค้ารับปากขาย 10 ลูก ลูกละ 20 บาท ได้ค่าจองมา 20 บาท',n:4}],
+ d:(w,s,H)=>{const st=[2,5,9,10][s.i],pr=[15,20,25,25][s.i],add=[2,3,4,1][s.i],x0=16,cw=Math.min(62,(w*.62-20)/5);let a='';
+  for(let i=0;i<9;i++)a+=Re(i*w/9,0,w/9+1,26,i%2?C.cream:'#d65a63')+Ci(i*w/9+w/18,26,w/18,i%2?C.cream:'#d65a63');
+  a+=Re(x0-6,96,cw*5+12,132,'#7a4f36','rx="6"')+Re(x0-6,156,cw*5+12,6,'#593723');
+  for(let i=0;i<10;i++)a+=apple(x0+cw*(i%5+.5),i<5?128:194,Math.min(20,cw*.36),i<st);
+  a+=Tx(x0-6,254,`ในร้านมี ${st} ลูก`,'class="b"');
+  const tx=w*.83;a+=Re(tx-w*.13,96,w*.26,72,C.cream,'rx="8"')+Tx(tx,120,'ราคาตลาด',MID+' style="fill:#5b4a1c;font-size:13px"')+Tx(tx,152,pr+' บาท',MID+' style="fill:#11272d;font:700 23px var(--head)"')+Tx(tx,200,'ซื้อเพิ่ม',MID+' class="s"')+Tx(tx,228,'+'+add,MID+' class="x"');return a},
+ t:s=>[`<h3>ตลาด 15 บาท</h3><p>ลูกค้าอาจไม่มาเอา ตุนไว้แค่ 2 ลูกก่อน</p>`,`<h3>ตลาด 20 บาท</h3><p>ครึ่งๆ ว่าลูกค้าจะมา ซื้อเพิ่ม 3 ลูก</p>`,`<h3>ตลาด 25 บาท</h3><p>ลูกค้ามาแน่ ต้องรีบซื้ออีก 4 ลูก ทั้งที่แพงขึ้น ทุกร้านทำแบบนี้พร้อมกัน ราคาจึงยิ่งพุ่ง</p>`,`<h3>ลูกค้ามาเอาของ</h3><p>แม่ค้าได้ 200 + ค่าจอง 20 = 220 บาท</p><ul>${li(1,'ทยอยตุน: ทุน 215 <b class="up">กำไร 5</b>')}${li(0,'ไม่ตุนเลย: ทุน 250 <b class="dn">ขาดทุน 30</b>')}</ul>`][s.i]},
+
+squeeze:{alt:'เสาสองต้นกับราคา และจำนวนทองที่เจ้ามือถือกันไว้',s:{px:3655,gap:'50',mid:15},h:()=>350,
+ c:[{k:'px',type:'range',label:'ราคาทอง',min:3630,max:3725,step:.5,fmt:s=>P(s.px)},{k:'gap',type:'seg',label:'เสาสองต้นห่างกัน',opts:[['25','1 Block'],['50','2 Block'],['75','3 Block']]},{k:'mid',type:'range',label:'เสาตรงกลาง',min:0,max:200,step:5,fmt:s=>s.mid+' สัญญา'}],
+ ck:s=>[s.gap==='50',s.mid<=30,s.px>=3662.5],
+ d(w,s){const g=+s.gap,K=3650+g,X=p=>16+(p-3626)/(3734-3626)*(w-32),b0=214,h=n=>n/230*170;let a='';const bw=clamp(w*.05,18,40);
+  a+=Re(X(3662.5),18,X(K)-X(3662.5),b0-18,C.win,'opacity=".1"');
+  const mids=g===25?[3662.5]:g===50?[3675]:[3675,3700];
+  a+=Re(X(3650)-bw/2,b0-h(190),bw,h(190),C.call)+Re(X(K)-bw/2,b0-h(215),bw,h(215),C.call);for(const m of mids)a+=Re(X(m)-bw/2,b0-h(s.mid),bw,h(s.mid),C.dim)+(g>25?Tx(X(m),b0+20,m,MID+' class="s"'):'');
+  a+=Ln(8,b0,w-8,b0,C.dim)+Tx(X(3650),b0+20,'3650',MID)+Tx(X(K),b0+20,K,MID)+Ln(X(3662.5),30,X(3662.5),b0,C.cream,1.5,DASH)+Tx(X(3662.5),22,'3662.5',MID+' style="fill:var(--cream)"');
+  a+=Ln(X(s.px),36,X(s.px),b0,C.ink,3)+Ci(X(s.px),b0,8,C.ink)+Tx(clamp(X(s.px),34,w-34),b0+42,P(s.px),MID+' class="b"');
+  const q=hold(s.px,K),x0=16;a+=Tx(x0,292,`เจ้ามือต้องถือทองกันไว้ ${q} จาก 100`)+Re(x0,304,w-32,24,C.panel,'rx="4"')+Re(x0,304,(w-32)*q/100,24,C.cream,'rx="4"');return a},
+ t(s){const c=this.ck(s),ok=c.every(Boolean),K=3650+ +s.gap;return `<h3 class="${ok?'up':''}">${ok?'ครบสามข้อ เล่นขึ้นได้':'ยังไม่ครบ ห้ามสวน IV'}</h3><ul>${li(c[0],'สองเสาห่างกัน 2 Block')}${li(c[1],'ตรงกลางแทบไม่มีเสา (ไม่เกิน 30) <i class="tag a">เราเสริม</i>')}${li(c[2],'ราคาหลุดเสาแรกไปครึ่ง Block (3662.5)')}</ul>${ok?`<p>เข้า 3662.5 SL 3650 เป้า ${K} RR 1:3 <i class="tag a">เราเสริม</i></p>`:''}`}},
+
+clock:{alt:'เส้นเวลาไทยของข้อมูล QuikStrike ตั้งแต่เช้าถึงหลังเที่ยงคืน',s:{h:7},h:()=>290,
+ c:[{k:'h',type:'range',label:'เวลาไทย (หน้าหนาว)',min:6,max:26,step:.5,fmt:s=>{const h=s.h%24;return String(Math.floor(h)).padStart(2,'0')+(h%1?':30':':00')}}],
+ seg:[[6,7,'จดราคาเปิด','ราคาเปิด 06:00 ใช้กับกฎ 0.5% ข้อมูลยังไม่มา'],[7,9,'ข้อมูลเริ่มมา','ถ้ายังเห็นสองเส้น แปลว่าเป็นของเมื่อคืน รอจนเหลือเส้นเดียว'],[9,11,'เช็กว่า Intraday พร้อมไหม','หลักพัน = ยังไม่พร้อม หลักร้อย = ใช้ได้'],[11,17,'ช่วงใช้งาน','อ่านทิศจากเส้นเดียว ถือไม้อยู่ให้เรียกข้อมูลใหม่บ่อยๆ'],[17,23,'เย็น มีสองเส้น','ให้ดูเส้นประ (Vol Settle) เพราะเส้นทึบอาจยังไม่อัปเดต ถ้าสองเส้นเอียงสวนกัน Pete ไม่เล่น'],[23,24,'Edge หมดแล้ว','หลัง 23:00 ถือว่าหมดวัน ไม่หาไม้ใหม่'],[24,26.01,'จบวัน','ไม้จาก IV Walls ไม่ถือข้ามเที่ยงคืน สัญญาของวันหมดอายุราวตี 1–2']],
+ at(s){return this.seg.findIndex(q=>s.h>=q[0]&&s.h<q[1])},
+ d(w,s){const i=this.at(s),x0=14,X=h=>x0+(h-6)/20*(w-28);let a=Re(x0,16,w-28,176,C.bg,'rx="8"');const c=(l,m,r)=>{const e=[];for(let k=0;k<=30;k++){const d=k/30*2-1;e.push([x0+20+(k/30)*(w-68),108-(((l+r)/2-m)*d*d+(r-l)/2*d+m)])}return poly(e)};
+  if(i===0)a+=Tx(w/2,108,'ยังไม่มีเส้น',MID+' class="s"');
+  else if(i===1)a+=Pa(c(34,4,-14),C.iv,3)+Pa(c(-16,-4,30),C.iv,2.5,DASH)+Tx(w/2,176,'ของค้างจากเมื่อคืน',MID+' style="fill:var(--lose);font-weight:600"');
+  else if(i<4)a+=Pa(c(40,2,-22),C.iv,4)+Tx(w/2,176,'เส้นเดียว อ่านได้',MID+' style="fill:var(--win);font-weight:600"');
+  else a+=Pa(c(18,0,-4),C.iv,2.5,'opacity=".45"')+Pa(c(42,6,-24),C.iv,4,DASH)+Tx(w/2,176,i===4?'ดูเส้นประ':i===5?'พอแล้ว':'ปิดวัน',MID+' style="fill:var(--cream);font-weight:600"');
+  this.seg.forEach((q,k)=>{a+=Re(X(q[0])+1,212,X(Math.min(q[1],26))-X(q[0])-2,26,k===i?C.cream:C.panel,'rx="4"')});
+  for(const h of[6,9,11,17,23])a+=Tx(clamp(X(h),x0+8,w-22),262,h,MID+' class="s"');return a+Ln(X(s.h),204,X(s.h),246,C.ink,3)},
+ t(s){const q=this.seg[this.at(s)];return `<h3>${q[2]}</h3><p>${q[3]}</p>`}},
+
+dec24:{alt:'ลำดับไม้ Buy 3625 วันที่ 24 ธันวาคม',s:{i:0},h:()=>350,
+ c:[{k:'i',type:'step',label:'ทีละขั้น',n:6}],
+ d:(w,s,H)=>{const{a,Y,x}=ladder(w,H,3606,3672),k=[1,3,5,7,8,10][s.i],p=[3621,3626,3633,3644,3636,3621,3628,3641,3650,3657,3663],X=i=>x+8+i/10*(w-x-30);let b=a+Ln(x,Y(3637.5),w-12,Y(3637.5),C.dim,1,DASH)+Tx(x-8,Y(3637.5)+5,'3637.5',END+' class="s"');
+  if(s.i>=2)b+=Re(X(5),Y(3650),X(8)-X(5),Y(3625)-Y(3650),C.win,'opacity=".3"')+Re(X(5),Y(3625),X(8)-X(5),Y(3612.5)-Y(3625),C.lose,'opacity=".35"')+Tx(X(5)+6,Y(3612.5)-7,'SL 3612.5','style="fill:var(--lose);font-size:13px"')+Tx(X(5)+6,Y(3650)-7,'TP 3650','style="fill:var(--win);font-size:13px"');
+  const o=p.slice(0,k+1).map((v,i)=>[X(i),Y(v)]);return b+Pa(poly(o),C.cream,3.5)+Ci(...o[o.length-1],7,C.cream)},
+ t:s=>['<h3>ข้อมูลยังไม่มา มีแค่ Vol</h3><p>Vol 29.16 ต่ำกว่า 30 ราคาเริ่มวิ่งขึ้นจากแนว 3625</p>','<h3>เลยครึ่ง Block แล้ว</h3><p>ผ่าน 3637.5 ไปถึงราว 3644 น่าจะไปต่อถึง 3650 แต่ Vol ต่ำ จึงไม่ไล่</p>','<h3>รอที่ 3625 แล้วได้ของ</h3><p>ราคาย่อลงมาราว 3621 SL 3612.5 (เราเสริมตามกฎครึ่ง Block)</p>','<h3>ข้อมูลมา เช็กทิศทันที</h3><p>10:00 น. ชัน +3.3 มองขึ้น ตรงทางกับไม้นี้ ถือต่อได้</p>','<h3 class="up">ถึง 3650 ได้ 1 Block</h3><p>เสี่ยง 12.5 เอา 25 RR 1:2</p>','<h3>เย็น: ถ้ากลับมาที่ 3650 ไม่เล่นก็ได้</h3><p>ราคาไปถึงราว 3663 แล้ว Pete บอกว่าหน้าตากราฟแบบนี้ไม่มี Edge และเข้าแนวลอยแก้ไม้ลำบาก ลองดูภาพใน <a href="#real-days">วันจริง</a></p>'][s.i]+'<p style="color:var(--dim);font-size:15px">เส้นราคาวาดให้เห็นลำดับ ไม่ใช่กราฟจริง</p>'},
+
+walls:{alt:'เส้น IV Walls ที่ 0.5, 1 และ 2 SD จากราคาปิดเมื่อวาน',s:{a:3618.6,v:29.16},h:()=>400,
+ c:[{k:'a',type:'num',label:'ราคาปิดเมื่อวาน (Anchor)',min:500,max:20000,step:.1},{k:'v',type:'range',label:'Vol วันนี้',min:10,max:60,step:.01,fmt:s=>s.v.toFixed(2)},{type:'pre',label:'ตัวอย่างจากคอร์ส',opts:[['24 ธ.ค.',{a:3618.6,v:29.16}],['7 ต.ค.',{a:4136.78,v:31.29}],['2 ต.ค.',{a:4167.93,v:32.47}]]}],
+ d:(w,s,H)=>{const S=sd1(s.a,s.v),Y=k=>H/2-k/2.25*(H/2-14),x=16,xr=w-16;let a='';
+  for(const k of[-1.5,-.75,-.25,.25,.75,1.5])a+=Ln(x,Y(k),xr,Y(k),C.dim,1,DASH);
+  for(const k of[-2,-1,-.5,.5,1,2])a+=Ln(x,Y(k),xr,Y(k),C.win,3)+Re(x,Y(k)-24,1,1,'none')+Tx(x,Y(k)-7,(k>0?'+':'−')+Math.abs(k)+' SD','class="s"')+Tx(xr,Y(k)-7,P(s.a+k*S),END+' style="font-weight:600"');
+  return a+Ln(x,Y(0),xr,Y(0),C.ink,2)+Tx(x,Y(0)-6,'ปิดเมื่อวาน','class="s"')+Tx(xr,Y(0)-6,P(s.a),END+' style="font-weight:600"')},
+ t:s=>{const S=sd1(s.a,s.v);return `<h3>1 SD = ${S.toFixed(2)} ดอลลาร์</h3><p>เข้าที่เส้นทึบเขียว เช่น ${P(s.a-S*.5)} หรือ ${P(s.a+S*.5)} ในทิศเดียวกับ IV</p><p>เส้นประคือที่ตั้ง TP หรือ SL ตำแหน่งกึ่งกลางเป็นการเดาของเราจากภาพ</p>`}},
+
+open:{alt:'ราคาเปิดกับเส้นบวกลบ 0.5 เปอร์เซ็นต์',s:{o:3620,m:.3},h:()=>170,
+ c:[{k:'o',type:'num',label:'ราคาเปิด',min:500,max:30000,step:.1},{k:'m',type:'range',label:'ราคาวิ่งจากราคาเปิด',min:-1,max:1,step:.01,fmt:s=>sg(s.m,2)+'%'}],
+ d:(w,s)=>{const X=m=>w/2+m/1.1*(w/2-16),y=96;let a=Re(X(-1.1),y-22,X(-.5)-X(-1.1),44,C.lose,'opacity=".4"')+Re(X(-.5),y-22,X(.5)-X(-.5),44,C.panel)+Re(X(.5),y-22,X(1.1)-X(.5),44,C.win,'opacity=".4"');
+  for(const[m,t]of[[-.5,'−0.5%'],[0,'เปิด'],[.5,'+0.5%']])a+=Ln(X(m),y-30,X(m),y+28,C.dim,1.5)+Tx(X(m),y+48,t,MID+' class="s"')+Tx(X(m),y+66,P(s.o*(1+m/100)),MID+' class="s"');
+  return a+Ci(X(s.m),y,10,C.cream)+Tx(clamp(X(s.m),40,w-40),44,P(s.o*(1+s.m/100)),MID+' class="b"')},
+ t:s=>Math.abs(s.m)>=.5?`<h3 class="${s.m>0?'up':'dn'}">วันนี้มักอยู่ฝั่ง${s.m>0?'บน':'ล่าง'}</h3><p>ถึง 0.5% ฝั่งนี้ก่อน Pete บอกว่าราว 65–68% ของวันจะอยู่ฝั่งนี้</p>`:`<h3>ยังไม่บอกอะไร</h3><p>ต้องวิ่งอีก ${P(s.o*(.5-Math.abs(s.m))/100)} ดอลลาร์ถึงจะครบ 0.5% ฝั่ง${s.m>=0?'บน':'ล่าง'}</p>`},
+
+sweep:{alt:'แท่งเทียนที่มี Low เท่ากันสามแท่ง แล้วถูกกวาดก่อนขึ้น',s:{sl:8.5},h:()=>370,
+ c:[{k:'sl',type:'range',label:'SL ห่างจากจุดเข้า 3700',min:4,max:25,step:.5,fmt:s=>P(s.sl)+' ดอลลาร์'}],
+ K:[[3713,3715,3701,3703],[3703,3707,3692,3701],[3701,3710,3699,3708],[3708,3709,3692,3700],[3700,3706,3692,3700],[3700,3702,3688.5,3694],[3694,3707,3693,3706],[3706,3718,3704,3716],[3716,3728,3714,3726]],
+ d(w,s,H){const{a,Y,x}=ladder(w,H,3672,3732),st=(w-x-16)/9,sl=3700-s.sl,hit=sl>=3688.5;let b=a;
+  b+=Ln(x+st*1,Y(3692),x+st*5.4,Y(3692),C.call,2,DASH)+Tx(x+st*1,Y(3692)+18,'Low เท่ากัน','style="fill:var(--call);font-size:13px"');
+  this.K.forEach((k,i)=>{const cx=x+st*(i+.5),f=k[3]>=k[0]?C.win:C.lose,o=i>5&&hit?'opacity=".45"':'';b+=Ln(cx,Y(k[1]),cx,Y(k[2]),f,2,o)+Re(cx-st*.28,Y(Math.max(k[0],k[3])),st*.56,Math.max(3,Math.abs(Y(k[0])-Y(k[3]))),f,o)});
+  const xe=x+st*5;return b+Ln(xe,Y(3700),w-12,Y(3700),C.ink,1.5)+Tx(w-14,Y(3700)-6,'Buy 3700',END+' style="font-weight:600"')+Ln(xe,Y(sl),w-12,Y(sl),C.cream,3)+Tx(w-14,Y(sl)+18,'SL '+P(sl),END+' style="fill:var(--cream);font-weight:600"')},
+ t:s=>{const p=3700-s.sl;return(p>=3688.5?`<h3 class="dn">โดนกวาดแล้วราคาค่อยขึ้น</h3><p>SL ที่ ${P(p)} อยู่ในทางที่ราคาลงมาเก็บ (3688.5) ทายทางถูกแต่เสียเงิน</p>`:`<h3 class="up">รอด</h3><p>SL ที่ ${P(p)} อยู่ลึกกว่าจุดกวาด ราคาแวะลงมาแล้วกลับขึ้นไปเอง</p>`)+'<p style="color:var(--dim);font-size:15px">แท่งเทียนสมมติ</p>'}},
+
+news:{alt:'เส้นราคาหลังข่าว Non-Farm และ CPI',s:{e:'cpi',iv:'down',t:100},h:()=>300,
+ c:[{k:'e',type:'seg',label:'ข่าว',opts:[['nfp','Non-Farm'],['cpi','CPI']]},{k:'iv',type:'seg',label:'IV ก่อนข่าว',opts:[['down','ชันลง'],['up','ชันขึ้น']]},{k:'t',type:'range',label:'เวลาหลังข่าว',min:0,max:100,step:1,fmt:s=>s.t<45?'ก่อนข่าว':s.t<62?'วินาทีแรกๆ':'หลังจากนั้น'}],
+ d:(w,s,H)=>{const d=s.iv==='down'?1:-1,A=s.e==='nfp'?[[0,0],[12,.05],[24,-.04],[36,.03],[45,0],[55,.35],[64,.3],[78,.7],[86,.65],[100,1]]:[[0,0],[12,.05],[24,-.04],[36,.03],[45,0],[52,-.5],[58,-.42],[68,.25],[74,.18],[88,.8],[100,.9]];
+  const X=t=>16+t/100*(w-32),Y=v=>H/2+(d>0?-18:18)+d*v*(H*.33),o=[];for(let i=0;i<A.length;i++){if(A[i][0]<=s.t)o.push([X(A[i][0]),Y(A[i][1])]);else{const p=A[i-1],f=(s.t-p[0])/(A[i][0]-p[0]);o.push([X(s.t),Y(p[1]+(A[i][1]-p[1])*f)]);break}}
+  let a=Ln(X(45),16,X(45),H-16,C.cream,2,DASH)+Tx(X(45)-8,32,'ข่าวออก',END+' style="fill:var(--cream)"')+Tx(16,H-14,s.iv==='down'?'IV ฝั่งซ้ายสูงกว่า':'IV ฝั่งขวาสูงกว่า','class="s"');
+  if(s.e==='cpi'&&s.t>52)a+=Tx(X(55)+8,Y(-.5)+(d>0?-10:22),'สะบัดหลอก','style="fill:var(--lose);font-weight:600"');return a+(o.length>1?Pa(poly(o),C.ink,3.5):'')+Ci(...o[o.length-1],7,C.ink)},
+ t:s=>{const z=s.iv==='down'?'ลง':'ขึ้น',c=s.iv==='down'?'dn':'up';return s.e==='nfp'?`<h3>Non-Farm วิ่งทางเดียว<span class="${c}">${z}</span></h3><p>มักไปฝั่งที่ IV ชันตั้งแต่ข่าวออก</p>`:`<h3>CPI สะบัดก่อน แล้วค่อย<span class="${c}">${z}</span></h3><p>วินาทีแรกๆ อาจวิ่งสวน คนที่ไล่ตามจะโดนหลอก</p>`}},
+
+prop:{alt:'เงินที่ถอนได้เทียบค่าสอบ และเปอร์เซ็นต์ชนะที่ต้องได้',s:{f:100,g:2000,r:2000,k:1200},h:()=>240,
+ c:[{k:'f',type:'range',label:'ค่าสอบ',min:20,max:400,step:5,fmt:s=>N(s.f)+' ดอลลาร์'},{k:'g',type:'range',label:'เงินที่ได้ต่อรอบ',min:200,max:6000,step:100,fmt:s=>N(s.g)+' ดอลลาร์'},{k:'r',type:'range',label:'เสี่ยงต่อไม้',min:100,max:3000,step:100,fmt:s=>N(s.r)},{k:'k',type:'range',label:'เป้าต่อไม้',min:100,max:3000,step:100,fmt:s=>N(s.k)},{type:'pre',label:'ลองดู',opts:[['เสี่ยง 2,000 เอา 1,200',{r:2000,k:1200}],['เสี่ยง 2,000 เอา 600',{r:2000,k:600}],['RR 1:2',{r:500,k:1000}]]}],
+ d:(w,s)=>{const m=s.g/s.f,q=need(s.r,s.k),x=16,W=w-32,mm=Math.max(60,m)*1.02,X=v=>x+v/mm*W;let a=Tx(x,32,`ได้ ${m<10?m.toFixed(1):N(m)} เท่าของค่าสอบ`,'class="b"')+Re(x,44,W,30,C.panel,'rx="4"')+Re(x,44,m/mm*W,30,m>=40?C.win:C.lose,'rx="4"')+Ln(X(40),38,X(40),80,C.cream,3)+Tx(X(40),98,'เกณฑ์ 40 เท่า',MID+' style="fill:var(--cream);font-size:13px"');
+  return a+Tx(x,146,`ต้องชนะเกิน ${q.toFixed(1)}% ถึงเริ่มกำไร`,'class="b"')+Re(x,158,W,30,C.panel,'rx="4"')+Re(x,158,W*q/100,30,q>60?C.lose:q>50?C.put:C.win,'rx="4"')+Ln(x+W/2,152,x+W/2,194,C.cream,3)+Tx(x+W/2,212,'50% เหมือนโยนเหรียญ',MID+' style="fill:var(--cream);font-size:13px"')},
+ t:s=>{const m=s.g/s.f,q=need(s.r,s.k);return `<h3>${m>=40?'ผ่านเกณฑ์ของ Pete':'ต่ำกว่าเกณฑ์ของ Pete'}</h3><p>${N(s.g)} ÷ ${N(s.f)} = ${m.toFixed(1)} เท่า Pete บางครั้งใช้ยอดที่ทำได้ ไม่ใช่ยอดที่ถอนได้จริง ผลจึงดูดีเกินจริงได้</p><p>${q>50?`เสี่ยงมากกว่าเอา ต้องชนะ ${q.toFixed(1)}%`:`เอามากกว่าเสี่ยง ชนะแค่ ${q.toFixed(1)}% ก็เท่าทุน`}</p>`}},
+
+today:{alt:'เส้น IV ของวันนี้จากค่าที่กรอก',s:{l:null,r:null,v:null,b:null,px:null,two:'one'},h:()=>350,keep:1,
+ c:[{k:'two',type:'seg',label:'บนจอเห็นเส้น IV กี่เส้น',opts:[['one','เส้นเดียว'],['am','เช้า สองเส้น'],['pm','เย็น สองเส้นทางเดียวกัน'],['opp','เย็น สองเส้นสวนกัน']]},{k:'l',type:'num',label:'IV ที่ −40',ph:'เช่น 24.4',min:1,max:200},{k:'r',type:'num',label:'IV ที่ +40',ph:'เช่น 27.7',min:1,max:200},{k:'b',type:'num',label:'เสาใหญ่สุดใกล้ราคา (Put + Call)',ph:'เช่น 368',min:0,max:20000},{k:'v',type:'num',label:'Vol',ph:'เช่น 23.8',min:1,max:200},{k:'px',type:'num',label:'ราคาทอง',ph:'เช่น 3641',min:500,max:20000}],
+ d:(w,s,H)=>s.two==='am'||s.l==null||s.r==null?Tx(w/2,H/2-8,s.two==='am'?'รอจนเหลือเส้นเดียว':'กรอก IV สองช่อง',MID+' class="b"')+Tx(w/2,H/2+20,s.two==='am'?'แล้วค่อยอ่านค่า':'แล้วเส้นของวันนี้จะขึ้นตรงนี้',MID+' class="s"'):ivChart(w,{l:s.l,r:s.r,m:(s.l+s.r)/2-.9,atm:s.px||undefined,H,gauge:1}),
+ t:s=>{if(s.two==='am')return '<h3>รอก่อน</h3><p>สองเส้นตอนเช้าคือข้อมูลค้างจากเมื่อคืน เหลือเส้นเดียวเมื่อไรค่อยกรอก</p>';
+  const pm=s.two==='pm'||s.two==='opp'?'<p>ตอนเย็นให้กรอกค่าจาก<b>เส้นประ</b></p>':'';
+  if(s.l==null||s.r==null)return '<h3>กรอกค่าของวันนี้</h3><p>เริ่มจาก IV สองช่อง ค่าจะล้างเองเมื่อขึ้นวันใหม่ กันเผลอใช้ของเมื่อวาน</p>'+pm;
+  const has=s.b!=null,v=verdict(s.l,s.r,has?s.b:undefined),B=v.dir==='up'?'Buy':'Sell',z=v.dir==='up'?'ขึ้น':'ลง';
+  if(s.two==='opp'&&v.dir)return `<h3 class="dn">สองเส้นสวนกัน ไม่เล่น</h3><p>เส้นประชัน ${sg(v.s)} แต่เส้นทึบเอียงอีกทาง Pete บอกใน EP1 ว่าสภาพนี้เขาไม่เล่น</p>${pm}`;
+  const M={flat:['ไม่มีทิศ ดูเสาต่อ','ชันไม่ถึง 2 กรอกเสาใหญ่สุดก่อน ถึงจะรู้ว่าเล่นได้ไหม',''],skip:['ไม่มีทิศและไม่มีเสา','ชันไม่ถึง 2 และเสาไม่ถึง 100 วันนี้ไม่เล่นหรือรอก่อน',''],both:['เล่นสองหน้าตามเสา','ชันไม่ถึง 2 แต่มีเสา ใช้เป็นแนวรับแนวต้าน แพ้แล้ว Recovery ได้',''],wait:[`มอง${z} ${v.dir==='up'?'รอย่อก่อน':'รอเด้งก่อน'}`,`${B} ที่แนวเท่านั้น ห้ามสวน ไม่ Recovery`,cls(v.dir)],go:[`มอง${z}อย่างเดียว ชันมาก`,`${B} ตามได้ ห้ามสวนเด็ดขาด`,cls(v.dir)]}[v.k];
+  return `<h3 class="${M[2]}">${M[0]}</h3><p>${M[1]}</p><ul>${li(v.a>=2,`ความชัน ${sg(v.s)}`)}${has?li(s.b>=100,s.b>=100?`เสา ${N(s.b)} นับได้`:`เสา ${N(s.b)} ยังไม่ถึง 100${v.dir?' หาเป้าจาก OI ก่อน ไม่มีเป้าไม่เข้า':''}`):''}${s.v!=null?li(s.v<30,s.v<30?'Vol ต่ำกว่า 30 แนวมักอยู่ รอที่แนวได้':'Vol 30 ขึ้นไป แนวแตกง่าย ลด lot หรือเก็บสั้น'):''}</ul>${s.v!=null&&s.px!=null?`<p>ระยะวิ่งวันนี้ราว ${N(dayRange(s.px,s.v))} ดอลลาร์ SL ครึ่ง Block 12.5</p>`:''}${pm}`}}
+};
+/* ---------- เครื่องยนต์ของ diagram ---------- */
+const S={};
+const store={get(k){try{return JSON.parse(localStorage.getItem('cme-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('cme-'+k,JSON.stringify(v))}catch(e){}}};
+function ctl(id,c,i){const n=`${id}-${c.k||'p'+i}`;
+  if(c.type==='range')return`<label class="rng" for="${n}"><span>${c.label}<output for="${n}"></output></span><input id="${n}" type="range" data-i="${i}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`;
+  if(c.type==='num')return`<label class="num" for="${n}"><span>${c.label}</span><input id="${n}" type="number" inputmode="decimal" data-i="${i}" min="${c.min}" max="${c.max}" step="any"${c.ph?` placeholder="${c.ph}"`:''}></label>`;
+  if(c.type==='chk')return`<label class="chk" for="${n}"><input id="${n}" type="checkbox" data-i="${i}">${c.label}</label>`;
+  if(c.type==='step')return`<div class="seg"><span>${c.label}</span><div><button type="button" data-i="${i}" data-v="-1">ย้อนกลับ</button><button type="button" data-i="${i}" data-v="1">ขั้นต่อไป</button></div></div>`;
+  return`<div class="seg" role="group" aria-label="${c.label}"><span>${c.label}</span><div>${c.opts.map((o,j)=>`<button type="button" data-i="${i}" data-v="${j}">${c.type==='pre'?o[0]:o[1]}</button>`).join('')}</div></div>`}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function lab(el){const id=el.dataset.lab,f=D[id],s=S[id]=Object.assign({},f.s,f.keep&&store.get(id),S[id]);
+  const fresh=()=>{if(f.keep&&s.day!==today())Object.assign(s,f.s,{day:today()})};fresh();
+  el.innerHTML=`<svg role="img" aria-label="${f.alt}"></svg><div class="under"><div class="ctl">${f.c.map((c,i)=>ctl(id,c,i)).join('')}</div><div class="say" aria-live="polite"></div></div>`;
+  const svg=$('svg',el),say=$('.say',el);let lw=0;
+  const paint=()=>{const w=Math.round(svg.getBoundingClientRect().width);if(!w)return;lw=w;const H=f.h(w);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.innerHTML=f.d(w,s,H);say.innerHTML=f.t(s);
+    f.c.forEach((c,i)=>{const e=$$(`[data-i="${i}"]`,el);if(c.type==='range'){e[0].value=s[c.k];$('output',e[0].parentNode).textContent=c.fmt(s)}
+      else if(c.type==='num'){if(document.activeElement!==e[0])e[0].value=s[c.k]??''}else if(c.type==='chk')e[0].checked=s[c.k];
+      else if(c.type==='step'){e[0].disabled=s[c.k]<=0;e[1].disabled=s[c.k]>=c.n-1;e.forEach(b=>b.style.opacity=b.disabled?.4:1)}
+      else e.forEach((b,j)=>b.setAttribute('aria-pressed',c.type==='pre'?Object.entries(c.opts[j][1]).every(([k,v])=>Math.abs(s[k]-v)<1e-6):s[c.k]===c.opts[j][0]))});
+    if(f.keep)store.set(id,s)};
+  el.addEventListener('input',e=>{const c=f.c[e.target.dataset.i];if(!c)return;fresh();if(f.keep&&c.type==='num'&&e.target.value==='')s[c.k]=null;else if(c.type==='chk')s[c.k]=e.target.checked;else{const v=parseFloat(e.target.value);if(!isFinite(v)||v<c.min||v>c.max)return;s[c.k]=v}paint()});
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;fresh();const c=f.c[b.dataset.i],v=+b.dataset.v;if(c.type==='step')s[c.k]=clamp(s[c.k]+v,0,c.n-1);else if(c.type==='pre')Object.assign(s,c.opts[v][1]);else s[c.k]=c.opts[v][0];paint()});
+  const ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(Math.round(svg.getBoundingClientRect().width)!==lw)paint()}));ro.observe(svg);paint();if(f.keep)document.addEventListener('visibilitychange',()=>{if(!document.hidden){fresh();paint()}})}
+
+/* ---------- ทายวันจริง ---------- */
+const Q={i:0,a:{}};
+function days(){const el=$('#days'),d=DAYS[Q.i],p=Q.a[Q.i],n=Object.keys(Q.a).length,ok=Object.entries(Q.a).filter(([i,v])=>DAYS[i].ok===v).length;
+  el.innerHTML=`<div class="seg" style="margin-top:22px"><span>ตอบแล้ว ${n} จาก ${DAYS.length} วัน ถูก ${ok}</span><div>${DAYS.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===Q.i}">${x.n}${Q.a[i]?(Q.a[i]===x.ok?' ✓':' ✗'):''}</button>`).join('')}</div></div>
+  <figure class="lab" style="margin-top:16px"><svg role="img" aria-label="เสาและเส้น IV ของวันที่ ${d.n}"></svg><div class="under"><div class="ctl"><p><b>${d.n}</b> ${d.t}<br>เสา ${d.kind}</p><p>${d.dl!=null?`เส้นทึบ ${d.l} → ${d.r}<br>เส้นประ ${d.dl} → ${d.dr}`:`IV ซ้าย ${d.l} ขวา ${d.r}`}</p>
+  <p style="color:var(--dim);font-size:15px">ส้ม = Put น้ำเงิน = Call เทา = รวมสองฝั่ง</p></div><div class="say"><b>${d.q||'คุณจะทำอะไร'}</b><div class="ans">${Object.entries(OPT).map(([k,t])=>`<button type="button" data-o="${k}" class="${p?(k===d.ok?'ok':k===p?'no':''):''}">${t}</button>`).join('')}</div></div></div></figure>
+  ${p?`<div class="note"><h3 class="${p===d.ok?'up':'dn'}">${p===d.ok?'ตรงกับกฎ':'ยังไม่ตรง'}: ${OPT[d.ok]}</h3><p style="margin-top:6px">${d.why}</p><p style="margin-top:8px"><b>วันนั้นเกิดอะไร</b> ${d.did}</p></div>`:''}`;
+  const svg=$('svg',el);let lw=0;const paint=()=>{const w=Math.round(svg.getBoundingClientRect().width);if(!w||w===lw)return;lw=w;svg.setAttribute('height',360);svg.setAttribute('viewBox',`0 0 ${w} 360`);svg.innerHTML=ivChart(w,{...d,H:360,ask:1})};
+  const ro=new ResizeObserver(()=>requestAnimationFrame(paint));ro.observe(svg);paint()}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)Q.i=+b.dataset.d;else if(b.dataset.o)Q.a[Q.i]=b.dataset.o;else return;store.set('days',Q);if(Object.keys(Q.a).length===DAYS.length)mark('real-days');
+  days();($(b.dataset.d?`[data-d="${Q.i}"]`:`[data-o="${b.dataset.o}"]`,$('#days'))||b).focus({preventScroll:true})});
+
+/* ---------- เส้นทางบทเรียน ---------- */
+const G=[['พื้นฐาน',[['call-put','Call กับ Put คือใบจอง'],['pillars','เสาคือจำนวนใบจอง'],['iv-slope','เส้น IV บอกทิศ'],['vol','Vol บอกความแข็งของกำแพง']]],
+['เข้าไม้',[['block','วัดทุกอย่างเป็น Block'],['recovery','เข้าไม่ทัน และ Recovery'],['used-pillars','เสาที่ใช้แล้ว และแม่เหล็ก'],['gamma','Gamma Squeeze']]],
+['ใช้จริง',[['data-time','ข้อมูลมาตอนไหน'],['iv-walls','IV Walls และกฎ 0.5%'],['candles','แท่งเทียนและ SL'],['news-nq','ข่าว และ NQ']]],
+['ต่อยอด',[['prop','บัญชีกองทุน และ Edge'],['real-days','ลองทายวันจริง']]]];
+const L=G.flatMap(g=>g[1]),X2=[['today','เช็กลิสต์ของวันนี้'],['words','คำที่เจอบ่อย']],IDS=['home',...L.map(l=>l[0]),...X2.map(l=>l[0])];
+let done=[],cur='';
+const item=([id,t])=>`<a href="#${id}" class="${done.includes(id)?'done':''}"${id===cur?' aria-current="page"':''}><i class="dot"></i>${t}${done.includes(id)?'<span style="margin-left:auto;white-space:nowrap;font-size:14px;color:var(--win)">จบแล้ว</span>':''}</a>`;
+const tool=([id,t])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${t}</a>`;
+function chrome(){$('#toc').innerHTML=G.map(g=>`<h3>${g[0]}</h3>${g[1].map(item).join('')}`).join('')+`<h3>เปิดใช้ทุกวัน</h3>${X2.map(tool).join('')}`;
+  $('#map').innerHTML=G.map(g=>`<div><h3>${g[0]}</h3>${g[1].map(item).join('')}</div>`).join('')+`<div><h3>เปิดใช้ทุกวัน</h3>${X2.map(tool).join('')}</div>`;
+  const i=L.findIndex(l=>l[0]===cur);$('#prog').innerHTML=`${i<0?`จบแล้ว ${done.length} จาก ${L.length} บท`:`บทที่ ${i+1} จาก ${L.length}`}<i><u style="width:${done.length/L.length*100}%"></u></i>`;
+  const nx=L.find(l=>!done.includes(l[0]))||X2[0],c=$('#cont');c.href='#'+nx[0];c.textContent=done.length?`เรียนต่อ: ${nx[1]}`:'เริ่มบทแรก'}
+function mark(id){if(id&&!done.includes(id)&&L.some(l=>l[0]===id)){done.push(id);store.set('done',done);chrome()}}
+const mounted=new Set();
+function route(first){let id=location.hash.slice(1);if(!IDS.includes(id))id='home';cur=id;$$('main>section').forEach(s=>s.classList.toggle('on',s.id===id));const sec=$('#'+id);
+  if(!mounted.has(id)){mounted.add(id);$$('[data-lab]',sec).forEach(lab);if(id==='real-days')days()}
+  $('#toc').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');chrome();store.set('last',id);
+  if(first!==true){scrollTo(0,0);const h=$('h1',sec);h.tabIndex=-1;h.focus({preventScroll:true})}}
+L.forEach(([id],i)=>{const n=L[i+1]||X2[0],p=L[i-1],e=document.createElement('div');e.className='go';e.innerHTML=`<a class="btn q" href="#${p?p[0]:'home'}">${p?'ย้อน: '+p[1]:'หน้าแรก'}</a><a class="btn" data-done="${id}" href="#${n[0]}">บทต่อไป: ${n[1]}</a>`;$('#'+id).append(e)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-done]');if(a)mark(a.dataset.done)});
+$('#menu').addEventListener('click',()=>{const o=$('#toc').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#toc').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
+$$('.quiz').forEach(q=>{const b=$$('button',q),w=$('.why',q),box=document.createElement('div'),sec=q.closest('section'),all=$$('.quiz',sec);box.className='ans';if(all[0]===q)q.insertAdjacentHTML('afterbegin','<h2>เช็กความเข้าใจ</h2>');else q.style.marginTop='36px';w.before(box);b.forEach((x,i)=>{x.type='button';box.append(x);x.onclick=()=>{b.forEach(y=>y.className='');const ok=i===+q.dataset.ok;x.className=ok?'ok':'no';w.hidden=false;w.dataset.t??=w.textContent;w.innerHTML=ok?`<b class="up">ถูก</b> ${w.dataset.t}`:'<b class="dn">ยังไม่ใช่</b> ลองกลับไปลาก diagram ดูอีกรอบ แล้วเลือกใหม่';if(ok){q.dataset.done=1;if(all.every(x=>x.dataset.done))mark(sec.id)}}});w.hidden=true;w.setAttribute('aria-live','polite')});
+function start(d){d=d||{};Object.assign(S,d.S);const q=d.Q||store.get('days');if(q)Object.assign(Q,q);done=(d.done||store.get('done')||[]).filter(i=>L.some(l=>l[0]===i));
+  document.documentElement.classList.add('js');addEventListener('hashchange',route);route(true)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,Q,done}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
